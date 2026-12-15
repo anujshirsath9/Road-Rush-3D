@@ -137,8 +137,8 @@ button:focus-visible {
 
 .gauges {
     position: absolute;
-    top: 8px;
-    left: 8px;
+    top: calc(8px + env(safe-area-inset-top, 0px));
+    left: calc(8px + env(safe-area-inset-left, 0px));
     display: flex;
     flex-direction: column;
     gap: 6px
@@ -175,8 +175,8 @@ button:focus-visible {
 
 .scorebox {
     position: absolute;
-    top: 8px;
-    right: 8px;
+    top: calc(8px + env(safe-area-inset-top, 0px));
+    right: calc(8px + env(safe-area-inset-right, 0px));
     background: rgba(0, 0, 0, .55);
     color: #fff;
     padding: 6px 12px;
@@ -197,11 +197,16 @@ button:focus-visible {
     color: #f2c14e
 }
 
-.mute {
+.tools {
     position: absolute;
-    bottom: 8px;
-    left: 8px;
-    z-index: 3;
+    top: calc(92px + env(safe-area-inset-top, 0px));
+    right: calc(8px + env(safe-area-inset-right, 0px));
+    z-index: 5;
+    display: flex;
+    gap: 6px
+}
+
+.tools button {
     padding: 4px 9px;
     font-size: 1rem;
     background: rgba(0, 0, 0, .55)
@@ -436,6 +441,239 @@ input[type=range] {
 button:disabled {
     opacity: .5;
     cursor: default
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden
+}
+
+body {
+    padding: 0;
+    gap: 0;
+    display: block
+}
+
+h1 {
+    display: none
+}
+
+.wrap {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    aspect-ratio: auto;
+    border-radius: 0;
+    box-shadow: none
+}
+
+.scr>* {
+    max-width: 480px
+}
+
+.scr {
+    padding-top: calc(14px + env(safe-area-inset-top, 0px))
+}
+
+.pad {
+    display: none
+}
+
+body.playing .pad {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 3;
+    width: auto;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 0 10px calc(10px + env(safe-area-inset-bottom, 0px));
+    pointer-events: none
+}
+
+body.playing .pad button {
+    pointer-events: auto;
+    opacity: .8
+}
+
+.pvmsg {
+    position: fixed;
+    top: 45%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(.85);
+    z-index: 9;
+    padding: 12px 20px;
+    font-size: 1.05rem;
+    white-space: nowrap;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .5);
+    pointer-events: none;
+    transition: opacity .2s, transform .2s
+}
+
+.pvmsg.show {
+    transform: translate(-50%, -50%) scale(1)
+}
+
+.cf {
+    display: flex;
+    gap: 8px;
+    width: 100%
+}
+
+.cf>div {
+    flex: 1;
+    min-width: 0
+}
+
+.cf canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 10px;
+    background: #222
+}
+
+.cf p {
+    margin: 4px 0 0;
+    font-size: .85rem;
+    font-weight: 700;
+    text-align: center;
+    max-width: none
+}
+
+#pauseBtn {
+    display: none
+}
+
+body.playing #pauseBtn {
+    display: inline-block
+}
+
+#scrPause {
+    justify-content: center;
+    background: rgba(14, 18, 20, .82)
+}
+
+#pResume {
+    background: var(--accent)
+}
+
+.ovcard {
+    background: #1d2a2f;
+    color: #fff;
+    border-radius: 16px;
+    padding: 18px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+    width: min(86vw, 300px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .5)
+}
+
+.ovcard h2 {
+    font-size: 1.8rem
+}
+
+.ovrow {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    font-weight: 700
+}
+
+.ovrec {
+    margin: 0;
+    color: var(--line);
+    font-weight: 700
+}
+
+.ovcard button {
+    width: 100%
+}
+
+.ovcard .alt {
+    background: #2a3338
+}
+
+#menu {
+    background: linear-gradient(rgba(10, 14, 16, .3), rgba(10, 14, 16, .5))
+}
+
+#title {
+    background: rgba(0, 0, 0, .35);
+    padding: 8px 24px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, .2);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px)
+}
+
+.wal {
+    display: none
+}
+
+.wbox {
+    position: absolute;
+    top: calc(8px + env(safe-area-inset-top, 0px));
+    left: calc(8px + env(safe-area-inset-left, 0px));
+    z-index: 7;
+    min-width: 84px
+}
+
+body.noWallet .wbox {
+    display: none
+}
+
+.cs {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px
+}
+
+.stats {
+    display: flex;
+    gap: 4px
+}
+
+.stats u {
+    text-decoration: none;
+    background: rgba(255, 255, 255, .12);
+    border: 1px solid rgba(255, 255, 255, .25);
+    border-radius: 6px;
+    padding: 1px 6px;
+    font-size: .72rem;
+    font-weight: 700;
+    white-space: nowrap
+}
+
+.cs em {
+    font-style: normal
+}
+
+.lbl .stats {
+    justify-content: center;
+    margin-bottom: 4px
+}
+
+.gauges,
+.scorebox {
+    display: none
+}
+
+body.ingame .gauges {
+    display: flex
+}
+
+body.ingame .scorebox {
+    display: block
 }
 
 #powFill {
