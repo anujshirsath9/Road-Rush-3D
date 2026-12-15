@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>Road Rush 3D</title>
+  <meta name="claude:search"
+    content="Road Rush 3D is a 3D endless car driving game with a chase camera behind your car. You steer across a four-lane highway, dodge cars and trucks, and collect coins and fuel cans. Roadside trees and lamps rush past. Works with keyboard or touch buttons. Similar to Traffic Racer style arcade games.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet" href="Style.css">
+</head>
+
+<body>
+  <!--<h1>Road Rush 3D</h1>-->
+
+  <div class="wrap" id="wrap">
+    <div class="gauges">
+      <div class="gbox gcol">
+        <div class="grow"><span class="gi">⛽</span>
+          <div class="fbar"><i id="fuelFill"></i></div>
+        </div>
+        <div class="grow"><span class="gi">⚡</span>
+          <div class="fbar"><i id="powFill"></i></div>
+        </div>
+      </div>
+      <div class="gbox"><span class="coin">$</span><span id="coinTxt">0</span></div>
+    </div>
+    <div class="scorebox">
+      <div id="score">Score 0</div>
+      <div id="best">Best 0</div>
+      <div id="spdTxt">0 km/h</div>
+    </div>
+    <button id="mute" class="mute" aria-label="Toggle music">🎵</button>
+    <div id="confetti" class="confetti"></div>
+    <div id="toast" class="toast"></div>
+    <div class="overlay" id="menu">
+      <h2 id="title">Road Rush 3D</h2>
+      <p id="msg"></p>
+      <div class="wal"></div>
+      <div class="mb"><button id="start">Start</button><button id="bCars">Cars</button><button
+          id="bMaps">Maps</button><button id="bSet">Settings</button></div>
+    </div>
+    <div class="overlay scr hidden" id="scrMaps">
+      <h2>Maps</h2>
+      <div class="wal"></div>
+      <div class="grid" id="mapList"></div><button data-back>Back</button>
+    </div>
+    <div class="overlay scr hidden" id="scrCars">
+      <h2>Cars</h2>
+      <div class="wal"></div>
+      <div class="grid" id="carList"></div>
+      <p class="lbl">Paint colors</p>
+      <div class="sw" id="colList"></div><button data-back>Back</button>
+    </div>
+    <div class="overlay scr hidden" id="scrSet">
+      <h2>Settings</h2><label class="lbl">Volume <input type="range" id="vol" min="0" max="100"></label><button
+        id="musicBtn">Music: On</button>
+      <p class="lbl">Sound effects stay on when music is muted.</p>
+      <p class="lbl">Controls: ← → steer, ↓ brake, ↑ boost.</p><button data-back>Back</button>
+    </div>
+    <div class="overlay scr hidden" id="scrConf">
+      <h2>Ready to race?</h2>
+      <p id="confTxt"></p><button id="go">Start driving</button><button data-back class="alt">Back</button>
+    </div>
+    <div class="overlay scr hidden" id="scrPrev">
+      <h2 id="pvName"></h2>
+      <div class="pv" id="pvBox"></div>
+      <p class="lbl" id="pvInfo"></p>
+      <p class="pvmsg" id="pvMsg"></p><button id="pvBuy">Buy</button><button id="pvBack" class="alt">Back</button>
+    </div>
+    <div class="overlay" id="scrLoad">
+      <h2>Road Rush 3D</h2>
+      <div class="lb"><i id="lbar"></i></div>
+      <p id="ltxt">Loading…</p>
+    </div>
+  </div>
+  <div class="pad"><button id="L" aria-label="Steer left">◀</button><button id="B" class="brk" aria-label="Brake">Brake</button><button id="N"
+      class="nit" aria-label="Boost">Boost</button><button id="R"
+      aria-label="Steer right">▶</button></div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="Script.js"></script>
+</body>
+
+</html>
