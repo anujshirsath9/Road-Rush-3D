@@ -739,6 +739,53 @@
       display: block
     }
 
+    body.playing {
+      touch-action: none
+    }
+
+    body.playing .pad button.on {
+      filter: brightness(1.5);
+      opacity: 1
+    }
+
+    .scr>* {
+      flex-shrink: 0
+    }
+
+    .scr {
+      overflow-y: auto;
+      padding-bottom: 24px;
+      scrollbar-width: thin;
+      scrollbar-color: #59666e transparent
+    }
+
+    .scr::-webkit-scrollbar {
+      width: 8px
+    }
+
+    .scr::-webkit-scrollbar-thumb {
+      background: #59666e;
+      border-radius: 4px
+    }
+
+    .pv {
+      aspect-ratio: 16/9
+    }
+
+    #topBack {
+      display: none;
+      position: absolute;
+      top: calc(8px + env(safe-area-inset-top, 0px));
+      left: calc(8px + env(safe-area-inset-left, 0px));
+      z-index: 8;
+      padding: 6px 12px;
+      background: rgba(0, 0, 0, .55)
+    }
+
+    body.sub #topBack {
+      display: block
+    }
+
     #powFill {
       background: #1e88e5
     }
@@ -815,7 +862,6 @@
       font-size: .9rem
     }
 
-    /* menus: no control buttons at all */
     body:not(.playing) .pad {
       display: none;
     }
@@ -854,6 +900,7 @@
     <div class="gbox wbox" id="wbox"><span class="coin">$</span><span id="wtxt">0</span></div>
     <div class="tools"><button id="pauseBtn" aria-label="Pause">⏸</button><button id="fs"
         aria-label="Full screen">⛶</button></div>
+    <button id="topBack" aria-label="Back">← Back</button>
     <div id="confetti" class="confetti"></div>
     <div id="toast" class="toast"></div>
     <div class="overlay" id="menu">
@@ -866,18 +913,18 @@
     <div class="overlay scr hidden" id="scrMaps">
       <h2>Maps</h2>
       <div class="wal"></div>
-      <div class="grid" id="mapList"></div><button data-back>Back</button>
+      <div class="grid" id="mapList"></div>
     </div>
     <div class="overlay scr hidden" id="scrCars">
       <h2>Cars</h2>
       <div class="wal"></div>
-      <div class="grid" id="carList"></div><button data-back>Back</button>
+      <div class="grid" id="carList"></div>
     </div>
     <div class="overlay scr hidden" id="scrSet">
       <h2>Settings</h2><label class="lbl">Volume <input type="range" id="vol" min="0" max="100"></label><button
         id="musicBtn">Music: On</button>
       <p class="lbl">Sound effects stay on when music is muted.</p>
-      <p class="lbl">Controls: ← → steer, ↓ brake, ↑ boost.</p><button data-back>Back</button>
+      <p class="lbl">Controls: ← → steer, ↓ brake, ↑ boost.</p>
     </div>
     <div class="overlay scr hidden" id="scrConf">
       <h2>Ready to race?</h2>
@@ -888,14 +935,14 @@
         <div><canvas id="cfCar" width="396" height="225"></canvas>
           <p id="cfCarN"></p>
         </div>
-      </div><button id="go">Start driving</button><button data-back class="alt">Back</button>
+      </div><button id="go">Start driving</button>
     </div>
     <div class="overlay scr hidden" id="scrPrev">
       <h2 id="pvName"></h2>
       <div class="pv" id="pvBox"></div>
       <div class="sw" id="pvSw"></div>
       <p class="lbl" id="pvInfo"></p>
-      <p class="pvmsg" id="pvMsg"></p><button id="pvBuy">Buy</button><button id="pvBack" class="alt">Back</button>
+      <p class="pvmsg" id="pvMsg"></p><button id="pvBuy">Buy</button>
     </div>
     <div class="overlay scr hidden" id="scrPause">
       <h2>Paused</h2>
@@ -932,7 +979,7 @@
       bestEl.textContent = 'Best ' + best;
 
       var renderer = new THREE.WebGLRenderer({ antialias: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       wrap.insertBefore(renderer.domElement, wrap.firstChild);
       var scene = new THREE.Scene();
       var SKY = 0x9fd3f0;
@@ -1292,7 +1339,7 @@
       function pvMsg(t) { var m = $('pvMsg'); m.textContent = t; m.classList.add('show'); clearTimeout(pvTm); pvTm = setTimeout(function () { m.classList.remove('show') }, 2200) }
       function pvBtn() {
         var own = (pv.kind === 'car' ? save.cars : save.maps).indexOf(pv.item.id) >= 0, sel = (pv.kind === 'car' ? save.car : save.map) === pv.item.id, b = $('pvBuy');
-        b.textContent = sel ? 'Selected' : own ? 'Select' : 'Buy 🪙 ' + pv.item.cost; b.disabled = sel;
+        b.textContent = own ? 'Select' : 'Buy 🪙 ' + pv.item.cost; b.disabled = false;
         $('pvInfo').innerHTML = (pv.kind === 'car' ? '<span class="stats"><u>⚡ Speed ' + Math.round(pv.item.top * 10) + '</u><u>🛞 Grip ' + Math.round(pv.item.hand * 10) + '</u><u>⛽ Fuel ' + Math.round(10 / pv.item.fuel) + '</u></span><br>' : '') + 'You have 🪙 ' + save.coins;
       }
       function pvCarBuild() {
@@ -1309,7 +1356,7 @@
           b.onclick = function () {
             if (save.cars.indexOf(id) < 0) { pvMsg('Buy the car first'); return }
             if (!own) { if (save.coins < c[2]) { pvMsg('Not sufficient coins'); return } save.coins -= c[2]; (save.pown[id] = save.pown[id] || []).push(i) }
-            save.pcol[id] = i; persist(); pvCarBuild(); pvSwatches(); pvBtn();
+            save.pcol[id] = i; persist(); if (save.car === id) buildPlayer(); pvCarBuild(); pvSwatches(); pvBtn();
           };
           box.appendChild(b);
         });
@@ -1321,15 +1368,15 @@
         else { applyMap(item); player.visible = false; tcam.position.set(0, 4.4, 9); tcam.lookAt(0, 1, -14) }
         pvBtn(); pvSwatches(); show('scrPrev');
       }
-      function pvClose() {
+      function pvClose(dest) {
         pvOn = false; if (pvCar) { ps.remove(pvCar); pvCar = null }
-        player.visible = true; applyMap(byId(MAPS, save.map)); show(pv.from); refreshUI();
+        player.visible = true; applyMap(byId(MAPS, save.map)); show(dest || pv.from); refreshUI();
       }
       function pvTick(dt) {
         if (pv.kind === 'car') { pvCar.rotation.y += dt * 0.6; tr.render(ps, tcam) }
         else { scroll(12 * dt); tr.render(scene, tcam) }
       }
-      $('pvBack').onclick = pvClose;
+
       $('pvBuy').onclick = function () {
         var it = pv.item, list = pv.kind === 'car' ? save.cars : save.maps;
         if (list.indexOf(it.id) < 0) {
@@ -1337,10 +1384,10 @@
           save.coins -= it.cost; list.push(it.id);
         }
         if (pv.kind === 'car') { save.car = it.id; buildPlayer() } else { save.map = it.id }
-        persist(); pvClose();
+        persist(); pvClose('menu');
       };
       var SCR = ['menu', 'scrMaps', 'scrCars', 'scrSet', 'scrConf', 'scrLoad', 'scrPrev', 'scrPause', 'scrOver'], cur = 'menu';
-      function show(n) { cur = n; document.body.classList.toggle('playing', n === null); if (n !== 'scrConf' && cfOn) cfClose(); if (player && !pvOn && !cfOn) player.visible = n !== 'menu'; document.body.classList.toggle('noWallet', n === null || n === 'scrLoad' || n === 'scrPause' || n === 'scrOver'); document.body.classList.toggle('ingame', n === null || n === 'scrPause' || n === 'scrOver'); SCR.forEach(function (s) { $(s).classList.toggle('hidden', s !== n) }) }
+      function show(n) { cur = n; document.body.classList.toggle('playing', n === null); if (n !== 'scrConf' && cfOn) cfClose(); if (player && !pvOn && !cfOn) player.visible = n !== 'menu'; document.body.classList.toggle('noWallet', n === null || n === 'scrLoad' || n === 'scrPause' || n === 'scrOver'); document.body.classList.toggle('ingame', n === null || n === 'scrPause' || n === 'scrOver'); document.body.classList.toggle('sub', ['scrMaps', 'scrCars', 'scrSet', 'scrConf', 'scrPrev'].indexOf(n) >= 0); SCR.forEach(function (s) { $(s).classList.toggle('hidden', s !== n) }) }
       function buy(cost, owned, grant, el) {
         if (!owned) {
           if (save.coins < cost) { var sp = el.lastChild; sp.textContent = el.classList.contains('card') ? 'Not enough coins' : '✖'; setTimeout(refreshUI, 1200); return false }
@@ -1392,6 +1439,7 @@
       $('bMaps').onclick = function () { refreshUI(); show('scrMaps') };
       $('bCars').onclick = function () { refreshUI(); show('scrCars') };
       $('bSet').onclick = function () { refreshUI(); show('scrSet') };
+      $('topBack').onclick = function () { if (cur === 'scrPrev') pvClose(); else show('menu') };
       $('musicBtn').onclick = toggleMusic;
       $('vol').oninput = function () { save.vol = this.value / 100; persist(); if (master) master.gain.value = save.vol };
       function boot() {
@@ -1434,12 +1482,12 @@
         if (power <= 0) locked = true; else if (power >= 25) locked = false;
         braking = !!keys.brake; boosting = !!keys.boost && !locked && !braking;
         var target = braking ? Math.max(10, baseSpd * 0.4) : (boosting ? baseSpd * 1.55 : baseSpd);
-        speed += (target - speed) * Math.min(1, (braking ? 4 : 2.5) * dt);
+        speed += (target - speed) * Math.min(1, (braking ? 4 : (boosting ? 9 : 2.5)) * dt);
         if (boosting) power = Math.max(0, power - dt * 28); else power = Math.min(100, power + dt * (braking ? 9 : 5));
         scroll(speed * dt);
         var skid = braking && speed > 13; skidT -= dt;
         if (skid && skidT <= 0) { dropMarks(); skidT = 0.035 }
-        if (boosting && !wasBoost) sfx.whoosh(); wasBoost = boosting;
+        if (boosting && !wasBoost) { sfx.whoosh(); speed = Math.min(speed + 8, baseSpd * 1.55) } wasBoost = boosting;
         if (prevPow < 100 && power >= 100) sfx.charged(); prevPow = power;
         audioTick(skid);
         score += speed * dt; fuel -= dt * cs.fuel * ((braking ? 0.5 : 0.9) + baseSpd / 40 + (boosting ? 1.2 : 0));
@@ -1534,50 +1582,13 @@
       (function () {
         var map = { L: 'left', R: 'right', B: 'brake', N: 'boost' };
         var btns = Object.keys(map).map(function (id) { return document.getElementById(id) });
-        var active = {}, held = {};
-        var REACH = 140; // px: how far from a button a touch still counts
-
-        function pick(x, y) {
-          var best = null, bd = 1e9;
-          btns.forEach(function (b) {
-            var r = b.getBoundingClientRect();
-            var dx = Math.max(r.left - x, 0, x - r.right);
-            var dy = Math.max(r.top - y, 0, y - r.bottom);
-            var d = Math.hypot(dx, dy);
-            if (d < bd) { bd = d; best = b }
-          });
-          return bd <= REACH ? best.id : null;
-        }
-
-        function apply() {
-          var now = {};
-          for (var p in active) if (active[p]) now[map[active[p]]] = true;
-          ['left', 'right', 'brake', 'boost'].forEach(function (k) {
-            if (now[k]) keys[k] = true; else if (held[k]) keys[k] = false;
-          });
-          held = now;
-          btns.forEach(function (b) { b.classList.toggle('on', !!now[map[b.id]]) });
-        }
-
+        var active = {}, held = {}, REACH = 140;
+        function pick(x, y) { var best = null, bd = 1e9; btns.forEach(function (b) { var r = b.getBoundingClientRect(), dx = Math.max(r.left - x, 0, x - r.right), dy = Math.max(r.top - y, 0, y - r.bottom), d = Math.hypot(dx, dy); if (d < bd) { bd = d; best = b } }); return bd <= REACH ? best.id : null }
+        function apply() { var now = {}; for (var p in active) if (active[p]) now[map[active[p]]] = true;['left', 'right', 'brake', 'boost'].forEach(function (k) { if (now[k]) keys[k] = true; else if (held[k]) keys[k] = false }); held = now; btns.forEach(function (b) { b.classList.toggle('on', !!now[map[b.id]]) }) }
         function playing() { return document.body.classList.contains('playing') }
-
-        document.addEventListener('pointerdown', function (e) {
-          if (!playing() || e.target.closest('.tools')) return;
-          active[e.pointerId] = pick(e.clientX, e.clientY);
-          apply(); e.preventDefault();
-        }, { passive: false });
-
-        document.addEventListener('pointermove', function (e) {
-          if (!playing() || !(e.pointerId in active)) return;
-          var id = pick(e.clientX, e.clientY);
-          if (id !== active[e.pointerId]) { active[e.pointerId] = id; apply() }
-        });
-
-        ['pointerup', 'pointercancel'].forEach(function (ev) {
-          document.addEventListener(ev, function (e) {
-            if (e.pointerId in active) { delete active[e.pointerId]; apply() }
-          });
-        });
+        document.addEventListener('pointerdown', function (e) { if (!playing() || e.target.closest('.tools')) return; active[e.pointerId] = pick(e.clientX, e.clientY); apply(); e.preventDefault() }, { passive: false });
+        document.addEventListener('pointermove', function (e) { if (!playing() || !(e.pointerId in active)) return; var id = pick(e.clientX, e.clientY); if (id !== active[e.pointerId]) { active[e.pointerId] = id; apply() } });
+        ['pointerup', 'pointercancel'].forEach(function (ev) { document.addEventListener(ev, function (e) { if (e.pointerId in active) { delete active[e.pointerId]; apply() } }) });
       })();
       $('pauseBtn').onclick = pauseGame; $('pResume').onclick = resumeGame; $('pRestart').onclick = start; $('pMusic').onclick = toggleMusic;
       $('pQuit').onclick = function () { saveRun(); toLobby() };
