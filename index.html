@@ -648,6 +648,9 @@
     }
 
     #title {
+      font-size: 4.4rem;
+      line-height: 1.05;
+      margin-bottom: 48px;
       background: rgba(0, 0, 0, .35);
       padding: 8px 24px;
       border-radius: 14px;
@@ -874,6 +877,38 @@
       }
     }
 
+    .sec {
+      width: 100%;
+      margin-bottom: 14px
+    }
+
+    /* section heading style for Difficulty / Maps / Garage */
+    .tag {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      margin: 0 0 8px;
+      padding: 0;
+      background: none;
+      border: 0;
+      border-radius: 0;
+      color: color-mix(in srgb, var(--tc, #888) 55%, #fff);
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      text-align: left
+    }
+
+    .tag::after {
+      content: "";
+      flex: 1;
+      height: 2px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--tc, #888), transparent)
+    }
+
     .hidden {
       display: none
     }
@@ -1067,16 +1102,16 @@
     </div>
     <div class="overlay scr hidden" id="scrConf">
       <h2>Ready to race?</h2>
-      <div class="dd" id="dd"><button class="ddb" id="ddBtn"><span class="dtx"><b id="ddName"></b><small
+      <div class="sec"><div class="tag" style="--tc:#e63946">🎚️ Difficulty</div><div class="dd" id="dd"><button class="ddb" id="ddBtn"><span class="dtx"><b id="ddName"></b><small
               id="ddDesc"></small></span><i class="caret">▾</i></button>
         <div class="ddl" id="ddList"></div>
-      </div>
+      </div></div>
       <div class="cf">
-        <div id="cfMapBox" role="button" tabindex="0" aria-label="Change map"><canvas id="cfMap" width="396"
+        <div id="cfMapBox" role="button" tabindex="0" aria-label="Change map"><div class="tag" style="--tc:#1e88e5">🗺️ Maps</div><canvas id="cfMap" width="396"
             height="225"></canvas>
           <p id="cfMapN"></p>
         </div>
-        <div id="cfCarBox" role="button" tabindex="0" aria-label="Change car"><canvas id="cfCar" width="396"
+        <div id="cfCarBox" role="button" tabindex="0" aria-label="Change car"><div class="tag" style="--tc:#f2a900">🚗 Garage</div><canvas id="cfCar" width="396"
             height="225"></canvas>
           <p id="cfCarN"></p>
         </div>
