@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <title>Road Rush 3D</title>
   <meta name="claude:search"
-    content="Road Rush 3D is a 3D endless car driving game with a chase camera behind your car. You steer across a four-lane highway, dodge cars and trucks, and collect coins and fuel cans. Roadside trees and lamps rush past. Works with keyboard or touch buttons. Similar to Traffic Racer style arcade games.">
+    content="Road Rush 3D is a 3D endless car driving game with a chase camera behind your car. You steer across a four-lane highway, dodge cars and trucks, and collect coins and fuel cans. Choose Easy, Medium or Hard difficulty. Works with keyboard or touch buttons. Similar to Traffic Racer style arcade games.">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <style>
     :root {
@@ -16,15 +16,15 @@
       --line: #f2c14e;
       box-sizing: border-box;
       padding-top: env(safe-area-inset-top, 0px);
-      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px)
     }
 
-    @media (prefers-color-scheme: dark) {
+    @media (prefers-color-scheme:dark) {
       :root:not([data-theme="light"]) {
         --bg: #14191b;
         --ink: #f1ece0;
         --panel: #1f272a;
-        --accent: #ff7a4d;
+        --accent: #ff7a4d
       }
     }
 
@@ -32,7 +32,7 @@
       --bg: #14191b;
       --ink: #f1ece0;
       --panel: #1f272a;
-      --accent: #ff7a4d;
+      --accent: #ff7a4d
     }
 
     html {
@@ -786,6 +786,20 @@
       display: block
     }
 
+    body.crashed .pad,
+    body.crashed #pauseBtn {
+      display: none !important
+    }
+
+    #scrOver .ovcard {
+      transform: translateY(110vh);
+      transition: transform .7s cubic-bezier(.2, .9, .25, 1.1)
+    }
+
+    #scrOver.in .ovcard {
+      transform: translateY(0)
+    }
+
     #powFill {
       background: #1e88e5
     }
@@ -863,16 +877,92 @@
     }
 
     body:not(.playing) .pad {
-      display: none;
+      display: none
     }
 
     body.playing {
-      touch-action: none;
+      touch-action: none
     }
 
     body.playing .pad button.on {
       filter: brightness(1.5);
-      opacity: 1;
+      opacity: 1
+    }
+
+    /* difficulty dropdown */
+    .dd {
+      position: relative;
+      width: 100%;
+      z-index: 5
+    }
+
+    .scr .ddb {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      background: linear-gradient(#2e3b41, #232d32);
+      border: 1px solid rgba(255, 255, 255, .18);
+      border-left: 6px solid var(--dc, #4caf50);
+      border-radius: 12px;
+      padding: 10px 12px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, .4)
+    }
+
+    .dtx {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25
+    }
+
+    .dtx small {
+      font-weight: 400;
+      opacity: .8;
+      font-size: .75rem
+    }
+
+    .caret {
+      transition: transform .2s;
+      font-style: normal
+    }
+
+    .dd.open .caret {
+      transform: rotate(180deg)
+    }
+
+    .ddl {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: #1b2428;
+      border: 1px solid rgba(255, 255, 255, .2);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, .6);
+      z-index: 10
+    }
+
+    .dd:not(.open) .ddl {
+      display: none
+    }
+
+    .scr .ddl button {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border-radius: 0;
+      padding: 10px 12px;
+      border-left: 6px solid var(--dc)
+    }
+
+    .scr .ddl button.sel {
+      background: rgba(255, 255, 255, .1)
     }
   </style>
 </head>
@@ -928,6 +1018,10 @@
     </div>
     <div class="overlay scr hidden" id="scrConf">
       <h2>Ready to race?</h2>
+      <div class="dd" id="dd"><button class="ddb" id="ddBtn"><span class="dtx"><b id="ddName"></b><small
+              id="ddDesc"></small></span><i class="caret">▾</i></button>
+        <div class="ddl" id="ddList"></div>
+      </div>
       <div class="cf">
         <div><canvas id="cfMap" width="396" height="225"></canvas>
           <p id="cfMapN"></p>
@@ -1121,19 +1215,6 @@
         g.add(part(G(0.5, 0.12, 0.35), head, -side * 1.2, 5.4, 0));
         return g;
       }
-      for (var i = 0; i < 0; i++) {
-        [-1, 1].forEach(function (side) {
-          var tr = makeTree(); tr.userData = { side: side, tree: true };
-          tr.position.set(side * (9 + Math.random() * 10), 0, -i * (SPAN / 14) - Math.random() * 6);
-          scene.add(tr); scenery.push(tr);
-        });
-        if (i % 2 === 0) {
-          [-1, 1].forEach(function (side) {
-            var lp = makeLamp(side); lp.userData = { side: side, tree: false };
-            lp.position.set(side * 7, 0, -i * (SPAN / 14)); scene.add(lp); scenery.push(lp);
-          })
-        }
-      }
       var winT = (function () { var c = document.createElement('canvas'); c.width = 64; c.height = 64; var x = c.getContext('2d'); x.fillStyle = '#55606b'; x.fillRect(0, 0, 64, 64); for (var r = 0; r < 8; r++)for (var q = 0; q < 8; q++) { x.fillStyle = Math.random() < 0.45 ? '#ffd98a' : '#26323d'; x.fillRect(q * 8 + 1, r * 8 + 2, 6, 5) } var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t })();
       var cloudMat = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, transparent: true, opacity: 0.92 });
       var skyG = new THREE.Group(); scene.add(skyG); var clouds = [], csg = new THREE.SphereGeometry(1, 10, 8);
@@ -1288,9 +1369,25 @@
         { id: 'super', name: 'Hyper GT', cost: 1200, top: 1.3, hand: 1.25, fuel: 1.2, sx: 1, sy: 1, sz: 1 }
       ];
       var COLS = [['Red', 0xe4572e, 0], ['Blue', 0x1e88e5, 50], ['Teal', 0x2a9d8f, 50], ['Yellow', 0xf2c14e, 75], ['Purple', 0x8d5fd3, 75], ['Black', 0x23272b, 100], ['White', 0xf1f4f5, 100], ['Gold', 0xffc400, 200]];
-      var save = { coins: 0, maps: ['highway'], cars: ['hatch'], cols: [0], map: 'highway', car: 'hatch', col: 0, vol: 0.8, music: true, pcol: {}, pown: {} };
+      var save = { coins: 0, maps: ['highway'], cars: ['hatch'], cols: [0], map: 'highway', car: 'hatch', col: 0, vol: 0.8, music: true, pcol: {}, pown: {}, diff: 'easy' };
       try { var sv = JSON.parse(localStorage.getItem('rr3d-save')); if (sv) for (var k2 in sv) save[k2] = sv[k2] } catch (e) { }
       muted = !save.music;
+      var DIFFS = [
+        { id: 'easy', name: 'Easy', desc: 'Traffic stays in its lane', c: '#4caf50' },
+        { id: 'medium', name: 'Medium', desc: 'Traffic changes lanes', c: '#f2c14e' },
+        { id: 'hard', name: 'Hard', desc: 'Lane changes + barrier hit = crash', c: '#e63946' }
+      ];
+      function diff() { return save.diff || 'easy' }
+      function renderDD() {
+        var d = byId(DIFFS, diff()); $('ddName').textContent = d.name; $('ddDesc').textContent = d.desc; $('dd').style.setProperty('--dc', d.c);
+        var L = $('ddList'); L.innerHTML = '';
+        DIFFS.forEach(function (x) {
+          var b = document.createElement('button'); b.className = x.id === d.id ? 'sel' : ''; b.style.setProperty('--dc', x.c);
+          b.innerHTML = '<span class="dtx"><b>' + x.name + '</b><small>' + x.desc + '</small></span>' + (x.id === d.id ? '<span>✓</span>' : '');
+          b.onclick = function () { save.diff = x.id; persist(); $('dd').classList.remove('open'); renderDD() };
+          L.appendChild(b);
+        });
+      }
       function persist() { try { localStorage.setItem('rr3d-save', JSON.stringify(save)) } catch (e) { } }
       function byId(a, id) { return a.filter(function (x) { return x.id === id })[0] || a[0] }
       function paintOf(id) { return save.pcol[id] || 0 }
@@ -1387,7 +1484,7 @@
         persist(); pvClose('menu');
       };
       var SCR = ['menu', 'scrMaps', 'scrCars', 'scrSet', 'scrConf', 'scrLoad', 'scrPrev', 'scrPause', 'scrOver'], cur = 'menu';
-      function show(n) { cur = n; document.body.classList.toggle('playing', n === null); if (n !== 'scrConf' && cfOn) cfClose(); if (player && !pvOn && !cfOn) player.visible = n !== 'menu'; document.body.classList.toggle('noWallet', n === null || n === 'scrLoad' || n === 'scrPause' || n === 'scrOver'); document.body.classList.toggle('ingame', n === null || n === 'scrPause' || n === 'scrOver'); document.body.classList.toggle('sub', ['scrMaps', 'scrCars', 'scrSet', 'scrConf', 'scrPrev'].indexOf(n) >= 0); SCR.forEach(function (s) { $(s).classList.toggle('hidden', s !== n) }) }
+      function show(n) { cur = n; document.body.classList.toggle('playing', n === null); if (n !== 'scrConf' && cfOn) cfClose(); if (player && !pvOn && !cfOn) player.visible = n !== 'menu'; document.body.classList.toggle('noWallet', n === null || n === 'scrLoad' || n === 'scrPause' || n === 'scrOver'); document.body.classList.toggle('ingame', n === null || n === 'scrPause' || n === 'scrOver'); document.body.classList.toggle('sub', ['scrMaps', 'scrCars', 'scrSet', 'scrConf', 'scrPrev'].indexOf(n) >= 0); if (n !== 'scrOver') $('scrOver').classList.remove('in'); document.body.classList.remove('crashed'); SCR.forEach(function (s) { $(s).classList.toggle('hidden', s !== n) }) }
       function buy(cost, owned, grant, el) {
         if (!owned) {
           if (save.coins < cost) { var sp = el.lastChild; sp.textContent = el.classList.contains('card') ? 'Not enough coins' : '✖'; setTimeout(refreshUI, 1200); return false }
@@ -1417,14 +1514,14 @@
       }
       function refreshUI() {
         $('wtxt').textContent = save.coins; document.querySelectorAll('.wal').forEach(function (e) { e.textContent = '🪙 ' + save.coins + ' coins' });
-        renderMaps(); renderCars();
+        renderMaps(); renderCars(); renderDD();
         $('vol').value = save.vol * 100; $('musicBtn').textContent = 'Music: ' + (muted ? 'Off' : 'On'); $('pMusic').textContent = 'Music: ' + (muted ? 'Off' : 'On');
         $('cfMapN').textContent = byId(MAPS, save.map).name; $('cfCarN').textContent = cs.name + ' · ' + COLS[paintOf(cs.id)][0];
       }
       function toggleMusic() { muted = !muted; save.music = !muted; persist(); if (musicBus) musicBus.gain.value = muted ? 0 : 1; refreshUI() }
       var cfOn = false, cfCar = null;
       function openConfirm() {
-        refreshUI(); cfOn = true; player.visible = false;
+        refreshUI(); $('dd').classList.remove('open'); cfOn = true; player.visible = false;
         cfCar = makeCar(COLS[paintOf(cs.id)][1], 'player', cs.id); cfCar.scale.set(cs.sx, cs.sy, cs.sz); ps.add(cfCar);
         show('scrConf');
       }
@@ -1439,6 +1536,7 @@
       $('bMaps').onclick = function () { refreshUI(); show('scrMaps') };
       $('bCars').onclick = function () { refreshUI(); show('scrCars') };
       $('bSet').onclick = function () { refreshUI(); show('scrSet') };
+      $('ddBtn').onclick = function () { $('dd').classList.toggle('open') };
       $('topBack').onclick = function () { if (cur === 'scrPrev') pvClose(); else show('menu') };
       $('musicBtn').onclick = toggleMusic;
       $('vol').oninput = function () { save.vol = this.value / 100; persist(); if (master) master.gain.value = save.vol };
@@ -1454,16 +1552,16 @@
       var coinM = new THREE.MeshLambertMaterial({ color: 0xf2c14e, emissive: 0x6b4a00 });
       var colors = [0x2a9d8f, 0xe9c46a, 0x8d5fd3, 0x4a90e2, 0xf4a261, 0x7ac74f];
       var keys = {}, running = false, items = [], speed = 18, score = 0, fuel = 100, spawnT = 0, coins = 0, px = 1.5, vx = 0, spin = 0, last = 0;
-      var power = 100, locked = false, baseSpd = 18, boosting = false, braking = false, wasBoost = false, prevPow = 100, recBroken = false, paused = false;
+      var power = 100, locked = false, baseSpd = 18, boosting = false, braking = false, wasBoost = false, prevPow = 100, recBroken = false, paused = false, crashed = false, crashT = 0, crashSpin = 0;
       function laneX(i) { return -4.5 + i * 3 }
 
       function clearItems() { items.forEach(function (it) { scene.remove(it.m) }); items = [] }
-      function reset() { clearItems(); px = 1.5; vx = 0; speed = 18; baseSpd = 18; score = 0; fuel = 100; power = 100; locked = false; spawnT = 0.5; coins = 0; wasBoost = false; prevPow = 100; marks.forEach(function (m) { m.visible = false }); recBroken = false }
+      function reset() { clearItems(); px = 1.5; vx = 0; speed = 18; baseSpd = 18; score = 0; fuel = 100; power = 100; locked = false; spawnT = 0.5; coins = 0; wasBoost = false; prevPow = 100; marks.forEach(function (m) { m.visible = false }); recBroken = false; player.position.z = 0; player.rotation.set(0, 0, 0); crashed = false }
       function spawn() {
         var lane = Math.floor(Math.random() * 4), r = Math.random(), it;
         if (r < 0.68) {
           var truck = Math.random() < 0.22, m = makeCar(colors[Math.floor(Math.random() * colors.length)], truck ? 'truck' : 'car', ['sedan', 'hatch', 'suv', 'sport', 'muscle'][Math.floor(Math.random() * 5)]);
-          it = { type: 'car', m: m, w: m.userData.w, l: m.userData.l, v: baseSpd * (0.35 + Math.random() * 0.25) };
+          it = { type: 'car', m: m, w: m.userData.w, l: m.userData.l, v: baseSpd * (0.35 + Math.random() * 0.25) }; it.v0 = it.v;
         } else if (r < 0.88) {
           var c = new THREE.Mesh(coinG, coinM); c.position.y = 1; it = { type: 'coin', m: c, w: 1.2, l: 1.2, v: 0 };
         } else {
@@ -1474,10 +1572,55 @@
         it.m.position.x = laneX(lane); it.m.position.z = -150; scene.add(it.m); items.push(it);
       }
 
+      function trafficAI(dt) {
+        var cars = items.filter(function (o) { return o.type === 'car' });
+        cars.forEach(function (a) {
+          var lead = null, gap = 1e9; if (a.cd > 0) a.cd -= dt;
+          cars.forEach(function (b) {
+            if (b === a || Math.abs(b.m.position.x - a.m.position.x) > 2.2) return;
+            var g = a.m.position.z - b.m.position.z - (a.l + b.l) / 2;
+            if (g > -1 && g < gap) { gap = g; lead = b }
+          });
+          if (lead && gap < 10 && a.v > lead.v - 1) {
+            if (diff() !== 'easy' && a.tx === undefined && !(a.cd > 0) && a.m.position.z < -5) {
+              var opts = [a.m.position.x - 3, a.m.position.x + 3].filter(function (x) { return x > -5 && x < 5 });
+              opts.sort(function () { return Math.random() - 0.5 });
+              for (var o = 0; o < opts.length; o++) {
+                var tx = opts[o], ok = true;
+                cars.forEach(function (k) { if (k !== a && Math.abs(k.m.position.x - tx) < 2.4 && Math.abs(k.m.position.z - a.m.position.z) < (a.l + k.l) / 2 + 6) ok = false });
+                if (Math.abs(tx - px) < 2.6 && a.m.position.z > -40) ok = false;
+                if (ok) { a.tx = Math.round((tx + 4.5) / 3) * 3 - 4.5; break }
+              }
+            }
+            if (a.tx === undefined || gap < 4) a.v += (Math.min(a.v, lead.v) - a.v) * Math.min(1, 4 * dt);
+            if (gap < 1) a.v = Math.min(a.v, lead.v * 0.9);
+          } else a.v += (a.v0 - a.v) * Math.min(1, 0.6 * dt);
+          if (a.tx !== undefined) {
+            var dx = a.tx - a.m.position.x;
+            if (Math.abs(dx) < 0.05) { a.m.position.x = a.tx; a.tx = undefined; a.m.rotation.y = 0; a.cd = 5 }
+            else { a.m.position.x += Math.sign(dx) * Math.min(Math.abs(dx), 3 * dt); a.m.rotation.y = -Math.sign(dx) * 0.12 }
+          }
+        });
+      }
+      function crashUpdate(dt) {
+        crashT -= dt;
+        scroll(speed * dt);
+        items.forEach(function (it) { it.m.position.z += (speed - it.v) * dt; if (it.type !== 'car') it.m.rotation.y = spin });
+        player.position.z += speed * dt;
+        player.rotation.y += crashSpin * dt; crashSpin *= 0.96;
+        if (crashT <= 0) {
+          running = false; paused = true; crashed = false; show('scrOver'); bgm('over');
+          requestAnimationFrame(function () { requestAnimationFrame(function () { $('scrOver').classList.add('in') }) });
+        }
+      }
       function update(dt) {
+        if (crashed) { crashUpdate(dt); return }
+        trafficAI(dt);
         var dir = (keys.left ? -1 : 0) + (keys.right ? 1 : 0);
         vx += (dir * 9 * cs.hand - vx) * Math.min(1, 10 * dt);
-        px = Math.max(-4.9, Math.min(4.9, px + vx * dt));
+        var lim = diff() === 'hard' ? 6.6 : 4.9;
+        px = Math.max(-lim, Math.min(lim, px + vx * dt));
+        if (lim > 5 && Math.abs(px) >= 6.3) return gameOver('Hit the barrier!', true);
         baseSpd = Math.min(46 * cs.top, 18 + score / 80);
         if (power <= 0) locked = true; else if (power >= 25) locked = false;
         braking = !!keys.brake; boosting = !!keys.boost && !locked && !braking;
@@ -1526,7 +1669,7 @@
       function frame(t) {
         var dt = Math.min(0.05, (t - last) / 1000 || 0.016); last = t;
         if (running) update(dt); else if (!paused) scroll(8 * dt);
-        player.position.x = px; player.rotation.z = -vx * 0.02; player.rotation.y = -vx * 0.025;
+        player.position.x = px; if (!crashed) { player.rotation.z = -vx * 0.02; player.rotation.y = -vx * 0.025 }
         clouds.forEach(function (c) { c.position.z += dt * 4; if (c.position.z > -30) c.position.z -= 200 });
         ptail.color.setHex(running && braking ? 0xff5555 : 0x991111);
         var fl = player.userData.flames; fl.visible = running && boosting; fl.scale.z = 0.8 + Math.random() * 0.6;
@@ -1539,21 +1682,21 @@
         requestAnimationFrame(frame);
       }
 
-      function gameOver(reason) {
-        running = false; paused = true; quiet(); bgm(null);
-        if (reason) sfx.down(); else sfx.crash();
-        setTimeout(function () { if (cur === 'scrOver') bgm('over') }, 900);
+      function gameOver(reason, hit) {
+        if (crashed) return; crashed = true; crashT = 1; crashSpin = reason && !hit ? 0 : (Math.random() < 0.5 ? -1 : 1) * 5; keys.left = keys.right = keys.brake = keys.boost = false; boosting = false; braking = false; document.body.classList.add('crashed'); quiet(); bgm(null);
+        if (reason && !hit) sfx.down(); else sfx.crash();
+
         var sc = Math.floor(score);
         if (sc > best) { best = sc; try { localStorage.setItem('roadrush3d-best', String(best)) } catch (e) { } }
         bestEl.textContent = 'Best ' + best;
         $('ovTitle').textContent = reason || 'Crash!'; $('ovScore').textContent = sc; $('ovBest').textContent = best; $('ovCoins').textContent = '🪙 ' + coins; $('ovRec').style.display = recBroken ? 'block' : 'none';
 
 
-        save.coins += coins; persist(); refreshUI(); show('scrOver');
+        save.coins += coins; persist(); refreshUI();
       }
       function start() { initAudio(); paused = false; keys.left = keys.right = keys.brake = keys.boost = false; reset(); show(null); running = true; bgm('play') }
       function pauseGame() {
-        if (!running) return;
+        if (!running || crashed) return;
         running = false; paused = true; keys.left = keys.right = keys.brake = keys.boost = false;
         quiet(); bgm(null); if (A) A.suspend(); show('scrPause');
       }
@@ -1571,7 +1714,7 @@
         if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { keys.brake = true; e.preventDefault() }
         if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === 'Shift') { keys.boost = true; e.preventDefault() }
         if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') { if (running) pauseGame(); else if (cur === 'scrPause') resumeGame() }
-        if ((e.key === 'Enter' || e.key === ' ') && !running) { e.preventDefault(); if (cur === 'scrConf' || cur === 'scrOver') start(); else if (cur === 'menu') openConfirm() }
+        if ((e.key === 'Enter' || e.key === ' ') && !running && !(e.target.closest && e.target.closest('.dd'))) { e.preventDefault(); if (cur === 'scrConf' || cur === 'scrOver') start(); else if (cur === 'menu') openConfirm() }
       });
       window.addEventListener('keyup', function (e) {
         if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
