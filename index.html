@@ -41,7 +41,22 @@
     }
 
     * {
-      box-sizing: border-box
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent
+    }
+
+    button,
+    .pad button {
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+      outline: none
+    }
+
+    .pad button:focus,
+    .pad button:active {
+      outline: none;
+      -webkit-tap-highlight-color: transparent
     }
 
     body {
@@ -1692,12 +1707,12 @@
         if (power <= 0) locked = true; else if (power >= 25) locked = false;
         braking = !!keys.brake; boosting = !!keys.boost && !locked && !braking;
         var target = braking ? Math.max(10, baseSpd * 0.4) : (boosting ? baseSpd * 1.55 : baseSpd);
-        speed += (target - speed) * Math.min(1, (braking ? 4 : (boosting ? 9 : 2.5)) * dt);
+        speed += (target - speed) * Math.min(1, (braking ? 4 : (boosting ? 20 : 2.5)) * dt);
         if (boosting) power = Math.max(0, power - dt * 28); else power = Math.min(100, power + dt * (braking ? 9 : 5));
         scroll(speed * dt);
         var skid = braking && speed > 13; skidT -= dt;
         if (skid && skidT <= 0) { dropMarks(); skidT = 0.035 }
-        if (boosting && !wasBoost) { sfx.whoosh(); speed = Math.min(speed + 8, baseSpd * 1.55) } wasBoost = boosting;
+        if (boosting && !wasBoost) { sfx.whoosh(); speed = Math.min(speed + 14, baseSpd * 1.55) } wasBoost = boosting;
         if (prevPow < 100 && power >= 100) sfx.charged(); prevPow = power;
         audioTick(skid);
         score += speed * dt; fuel -= dt * cs.fuel * ((braking ? 0.5 : 0.9) + baseSpd / 40 + (boosting ? 1.2 : 0));
@@ -1747,9 +1762,9 @@
         clouds.forEach(function (c) { c.position.z += dt * 4; if (c.position.z > -30) c.position.z -= 200 });
         ptail.color.setHex(running && braking ? 0xff5555 : 0x991111);
         var fl = player.userData.flames; fl.visible = running && boosting; fl.scale.z = 0.8 + Math.random() * 0.6;
-        camera.position.x += (px * 0.55 - camera.position.x) * Math.min(1, 6 * dt);
+        camera.position.x = px;   // camera locked to car centre
         var fov = 60 + (speed - 18) * 0.25; if (Math.abs(fov - camera.fov) > 0.05) { camera.fov = fov; camera.updateProjectionMatrix() }
-        camera.lookAt(px * 0.4, 1, -14);
+        camera.lookAt(px, 1, -14);
         if (!OPAQUE[cur]) renderer.render(scene, camera);   // skip when a full-screen menu hides it
         if (pvOn) pvTick(dt);
         if (cfOn) cfTick(dt);
@@ -1799,8 +1814,10 @@
       (function () {
         var map = { L: 'left', R: 'right', B: 'brake', N: 'boost' };
         var btns = Object.keys(map).map(function (id) { return document.getElementById(id) });
-        var active = {}, held = {}, REACH = 140;
-        function pick(x, y) { var best = null, bd = 1e9; btns.forEach(function (b) { var r = b.getBoundingClientRect(), dx = Math.max(r.left - x, 0, x - r.right), dy = Math.max(r.top - y, 0, y - r.bottom), d = Math.hypot(dx, dy); if (d < bd) { bd = d; best = b } }); return bd <= REACH ? best.id : null }
+        var active = {}, held = {}, REACH = 140, rects = null;
+        window.addEventListener('resize', function () { rects = null });
+        window.addEventListener('orientationchange', function () { rects = null });
+        function pick(x, y) { if (!rects) rects = btns.map(function (b) { return b.getBoundingClientRect() }); var best = null, bd = 1e9; btns.forEach(function (b, i) { var r = rects[i], dx = Math.max(r.left - x, 0, x - r.right), dy = Math.max(r.top - y, 0, y - r.bottom), d = Math.hypot(dx, dy); if (d < bd) { bd = d; best = b } }); return bd <= REACH ? best.id : null }
         function apply() { var now = {}; for (var p in active) if (active[p]) now[map[active[p]]] = true;['left', 'right', 'brake', 'boost'].forEach(function (k) { if (now[k]) keys[k] = true; else if (held[k]) keys[k] = false }); held = now; btns.forEach(function (b) { b.classList.toggle('on', !!now[map[b.id]]) }) }
         function playing() { return document.body.classList.contains('playing') }
         document.addEventListener('pointerdown', function (e) { if (!playing() || e.target.closest('.tools')) return; active[e.pointerId] = pick(e.clientX, e.clientY); apply(); e.preventDefault() }, { passive: false });
