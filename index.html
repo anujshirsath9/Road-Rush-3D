@@ -286,6 +286,34 @@
         .prize b { display: block; font-size: 1.05rem; color: #ffe27a; text-shadow: 0 2px 6px #000 }
         .boxbtns { display: flex; gap: 8px; justify-content: center; margin-top: 8px; min-height: 42px }
         @media (prefers-reduced-motion:reduce) { .popcard, .bstage.shake .chest { animation: none } .bstage.open .ch-lid, .bstage.open .beam, .bstage.reveal .prize { animation-duration: .01s } }
+
+        /* ---- Profile & Leaderboard ---- */
+        .pfin { width: 100%; padding: 10px 12px; border-radius: 10px; border: 2px solid #2a3338; background: #1b2225; color: #fff; font: inherit; user-select: text; -webkit-user-select: text }
+        .pfav { width: 84px; height: 84px; border-radius: 50%; background: #2a3338 center/cover no-repeat; display: flex; align-items: center; justify-content: center; font-size: 2.4rem; border: 3px solid var(--line); overflow: hidden }
+        .pfav img { width: 100%; height: 100%; object-fit: cover }
+        .pfmsg { min-height: 1.2em; font-size: .85rem; color: var(--line); margin: 0 }
+        .lbtabs { display: flex; gap: 6px; width: 100% }
+        .lbtabs button { flex: 1; background: #2a3338; padding: 9px 4px; font-size: .82rem; border: 2px solid transparent }
+        .lbtabs button.sel { background: #2f4a55; border-color: var(--line) }
+        #lbList { display: flex; flex-direction: column; gap: 5px; width: 100% }
+        .lbr { display: flex; align-items: center; gap: 8px; background: #2a3338; border-radius: 10px; padding: 6px 10px; font-size: .88rem; text-align: left }
+        .lbr.me { outline: 2px solid var(--line) }
+        .lbr .rk { width: 26px; font-weight: 800; text-align: center }
+        .lbr .av { width: 32px; height: 32px; border-radius: 50%; background: #1b2225; object-fit: cover; flex: none; display: flex; align-items: center; justify-content: center; font-size: 1rem; overflow: hidden }
+        .lbr .fl { width: 22px; height: 15px; object-fit: cover; border-radius: 2px; flex: none }
+        .lbr .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700 }
+        .lbr .vl { font-weight: 800; color: var(--line) }
+    
+        /* ===== profile chip (main menu, top-left) ===== */
+        #pfChip { position: absolute; top: calc(10px + env(safe-area-inset-top, 0px)); left: calc(10px + env(safe-area-inset-left, 0px)); z-index: 7; display: flex; align-items: center; padding: 0; background: none; border: 0; border-radius: 0; color: #fff; text-align: left; cursor: pointer; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .45)) }
+        #pfChip:active { transform: scale(.97) }
+        #pfChip .cav { flex: none; position: relative; z-index: 2; width: 66px; height: 66px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; font-weight: 800; background: radial-gradient(circle at 35% 28%, #7cc4ff, #1e6fe0 72%); border: 4px solid #cfe6ff; box-shadow: 0 0 0 3px #0f3f94 }
+        #pfChip .cav img, #pfChip .cav svg { width: 100%; height: 100%; display: block; object-fit: cover }
+        #pfChip .ctx { display: flex; flex-direction: column; justify-content: center; gap: 1px; min-width: 112px; max-width: 190px; margin-left: -18px; padding: 5px 16px 5px 26px; border-radius: 14px; background: linear-gradient(#4aa8ff, #1e6fe0 60%, #1456c0); border: 2px solid #cfe6ff; box-shadow: 0 0 0 2px #0e3a8a, inset 0 2px 0 rgba(255, 255, 255, .35) }
+        #pfChip .cnm { font-weight: 800; font-size: 1.05rem; line-height: 1.15; text-align: center; letter-spacing: .02em; text-shadow: 0 2px 0 rgba(0, 30, 90, .6); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+        #pfChip .cct { display: flex; align-items: center; justify-content: center; gap: 5px; font-size: .68rem; font-weight: 700; line-height: 1.1; color: #e3f1ff; text-shadow: 0 1px 0 rgba(0, 30, 90, .6) }
+        #pfChip .cfl { width: 15px; height: 10px; object-fit: cover; border-radius: 2px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .55) }
+        #pfChip .ccn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
     </style>
 </head>
 
@@ -325,10 +353,11 @@
             </div>
         </div>
         <div class="overlay" id="menu">
+            <button id="pfChip" aria-label="Profile"><span class="cav">🏎️</span><span class="ctx"><span class="cnm">Guest</span><span class="cct"><img class="cfl" alt="" style="display:none"><span class="ccn">Tap to set up</span></span></span></button>
             <h2 id="title">Road Rush 3D</h2>
             <p id="msg"></p>
             <div class="wal"></div>
-            <div class="mb"><button id="start">Start</button><button id="bSet">Settings</button></div>
+            <div class="mb"><button id="start">Start</button><button id="bLb">🏆 Leaderboard</button><button id="bSet">Settings</button></div>
         </div>
         <div class="overlay scr hidden" id="scrMaps">
             <h2>Maps</h2>
@@ -362,6 +391,36 @@
                 <p class="lbl" id="ctlHint"></p>
                 <button id="gflip" class="alt hidden">Reverse tilt: Off</button>
             </div>
+        </div>
+        <div class="overlay scr hidden" id="scrAuth">
+            <h2>Road Rush 3D</h2>
+            <p class="pfintro">Create a free account so your profile, rank and records are never lost, even on a new phone.</p>
+            <div class="lbtabs"><button id="auT1" class="sel">Log in</button><button id="auT2">Create account</button></div>
+            <div class="authbox">
+                <input class="pfin" id="auUser" type="text" placeholder="Username (3-16 letters, numbers, _)" autocomplete="username" maxlength="16" autocapitalize="none" autocorrect="off" spellcheck="false">
+                <input class="pfin" id="auPass" type="password" placeholder="Password (min 6 characters)" autocomplete="current-password">
+                <button id="auGo">Log in</button>
+                <p class="pfmsg" id="auMsg"></p>
+            </div>
+        </div>
+        <div class="overlay scr hidden" id="scrProf">
+            <h2 id="pfTitle">Profile</h2>
+            <p class="pfintro" id="pfIntro" style="display:none">Create your racing profile before you start. It is saved to your account, so you never lose it.</p>
+            <div class="pfav" id="pfAv">🏎️</div>
+            <button id="pfPick" class="alt">Choose picture</button>
+            <input type="file" id="pfFile" accept="image/*" style="display:none">
+            <input class="pfin" id="pfName" maxlength="16" placeholder="Your name (2-16 letters)" autocomplete="off">
+            <select class="pfin" id="pfCountry"></select>
+            <button id="pfSave">Save profile</button>
+            <p class="pfmsg" id="pfMsg"></p>
+            <p class="lbl" id="pfAcct"></p>
+            <button id="pfOut" class="alt">Log out</button>
+        </div>
+        <div class="overlay scr hidden" id="scrLb">
+            <h2>Leaderboard</h2>
+            <div class="lbtabs"><button id="lbT1" class="sel">Top score</button><button id="lbT2">Most coins (1 game)</button></div>
+            <p class="pfmsg" id="lbMsg"></p>
+            <div id="lbList"></div>
         </div>
         <div class="overlay scr hidden" id="scrConf">
             <h2>Ready to race?</h2>
@@ -408,6 +467,7 @@
                 <div class="ovrow"><span>Score</span><span id="ovScore">0</span></div>
                 <div class="ovrow"><span>Coins collected</span><span id="ovCoins">0</span></div>
                 <p class="ovrec" id="ovBox" style="display:none"></p>
+                <p class="ovrec" id="ovLb" style="display:none"></p>
                 <div class="ovrow"><span>Best</span><span id="ovBest">0</span></div><button
                     id="ovRestart">Restart</button><button id="ovLobby" class="alt">Back to lobby</button>
             </div>
@@ -1005,7 +1065,7 @@
             // game state
             var $ = function (i) { return document.getElementById(i) };
             var MAPS = [
-                { id: 'highway', name: 'Default', cost: 0, sky: 0x9fd3f0, ground: 0x5f9e4a, prop: 'tree', lamp: 1, rail: 0xb8c0c6, ex: ['bush', 'sign', 'bush'], bd: 0x6f9c78, bk: 'cone', cloud: 0xffffff },
+                { id: 'highway', name: 'Forest', cost: 0, sky: 0x9fd3f0, ground: 0x5f9e4a, prop: 'tree', lamp: 1, rail: 0xb8c0c6, ex: ['bush', 'sign', 'bush'], bd: 0x6f9c78, bk: 'cone', cloud: 0xffffff },
                 { id: 'city', name: 'City', cost: 500, sky: 0x8fa3b8, ground: 0x5d6268, prop: 'building', lamp: 1, off: 13, rail: 0x9aa0a6, ex: ['cone', 'sign', 'cone'], bd: 0x5b6b7e, bk: 'city', cloud: 0xd5dbe2 },
                 { id: 'desert', name: 'Desert', cost: 1000, sky: 0xf3d9a4, ground: 0xdcb26a, prop: 'cactus', lamp: 0, rail: 0x8a6b45, ex: ['rock', 'bush', 'rock'], bd: 0xc99a58, bk: 'dune', cloud: 0xffffff },
                 { id: 'tunnel', name: 'Tunnel', cost: 2000, sky: 0x0b0e12, ground: 0x1b1d20, prop: 'wall', lamp: 0, tunnel: 1, off: 7.6, rng: 0, ex: ['exit'] },
@@ -1038,6 +1098,7 @@
             // PAINT PRICE: third number is the price. Index 8 (Grey) was added.
             var COLS = [['Red', 0xe4572e, 0], ['Blue', 0x1e88e5, 50], ['Teal', 0x2a9d8f, 50], ['Yellow', 0xf2c14e, 75], ['Purple', 0x8d5fd3, 75], ['Black', 0x23272b, 100], ['White', 0xf1f4f5, 100], ['Gold', 0xffc400, 200], ['Grey', 0x6b7278, 50]];
             var save = { coins: 0, maps: ['highway'], cars: ['mustang'], cols: [0], map: 'highway', car: 'mustang', col: 0, vol: 0.8, music: true, pcol: {}, pown: {}, diff: 'easy', pov: 'normal', ctl: (('ontouchstart' in window) || navigator.maxTouchPoints > 0) ? 'buttons' : 'keys', mus: 0.8, gflip: false, up: {}, mats: { speed: 0, fuel: 0, grip: 0 }, dm: null, boxes: 0 };
+            var SAVE_DEF = JSON.stringify(save);
             try { var sv = JSON.parse(localStorage.getItem('rr3d-save2')); if (sv) for (var k2 in sv) save[k2] = sv[k2] } catch (e) { }
             muted = !save.music;
             var DIFFS = [
@@ -1056,7 +1117,19 @@
                     L.appendChild(b);
                 });
             }
-            function persist() { try { localStorage.setItem('rr3d-save2', JSON.stringify(save)) } catch (e) { } }
+            function persist() {
+                try { localStorage.setItem('rr3d-save2', JSON.stringify(save)); localStorage.setItem('rr3d-save-t', String(Date.now())) } catch (e) { }
+                try { if (typeof LB === 'object' && LB && LB.queueSave) LB.queueSave() } catch (e) { }
+            }
+            // replace the whole save with defaults + the given data (control settings stay per-device)
+            function loadSave(o) {
+                var d = JSON.parse(SAVE_DEF), ctl = save.ctl, gf = save.gflip, k;
+                for (k in o) d[k] = o[k];
+                d.ctl = ctl; d.gflip = gf;
+                for (k in save) delete save[k];
+                for (k in d) save[k] = d[k];
+                muted = !save.music; if (musicBus) musicBus.gain.value = muted ? 0 : save.mus;
+            }
             function byId(a, id) { return a.filter(function (x) { return x.id === id })[0] || a[0] }
             function paintOf(id) { var v = save.pcol[id]; return v != null ? v : (byId(CARS, id).dc || 0) }
             function ownsCol(id, i) { return i === (byId(CARS, id).dc || 0) || (save.pown[id] || []).indexOf(i) >= 0 }
@@ -1177,8 +1250,8 @@
                 persist(); pvClose('menu');
                 if (fromConf) { fromConf = false; openConfirm() }   // back to "Ready to race?" with the new pick
             };
-            var SCR = ['scrDev', 'menu', 'scrMaps', 'scrCars', 'scrSet', 'scrConf', 'scrLoad', 'scrPrev', 'scrPause', 'scrOver'], cur = 'menu';
-            function show(n) { cur = n; document.body.classList.toggle('playing', n === null); if (n !== 'scrConf' && cfOn) cfClose(); if (player && !pvOn && !cfOn) player.visible = n !== 'menu'; document.body.classList.toggle('noWallet', n === null || n === 'scrLoad' || n === 'scrPause' || n === 'scrOver'); document.body.classList.toggle('ingame', n === null || n === 'scrPause' || n === 'scrOver'); document.body.classList.toggle('sub', ['scrMaps', 'scrCars', 'scrSet', 'scrConf', 'scrPrev'].indexOf(n) >= 0); if (n !== 'scrOver') $('scrOver').classList.remove('in'); document.body.classList.remove('crashed'); SCR.forEach(function (s) { $(s).classList.toggle('hidden', s !== n) }) }
+            var SCR = ['scrDev', 'menu', 'scrMaps', 'scrCars', 'scrSet', 'scrConf', 'scrLoad', 'scrPrev', 'scrPause', 'scrOver', 'scrProf', 'scrLb', 'scrAuth'], cur = 'menu';
+            function show(n) { if (typeof LB === 'object' && LB) n = LB.gate(n); cur = n; document.body.classList.toggle('playing', n === null); if (n !== 'scrConf' && cfOn) cfClose(); if (player && !pvOn && !cfOn) player.visible = n !== 'menu'; document.body.classList.toggle('noWallet', n === null || n === 'scrLoad' || n === 'scrPause' || n === 'scrOver'); document.body.classList.toggle('ingame', n === null || n === 'scrPause' || n === 'scrOver'); document.body.classList.toggle('sub', ['scrMaps', 'scrCars', 'scrSet', 'scrConf', 'scrPrev', 'scrProf', 'scrLb'].indexOf(n) >= 0); if (n !== 'scrOver') $('scrOver').classList.remove('in'); document.body.classList.remove('crashed'); SCR.forEach(function (s) { $(s).classList.toggle('hidden', s !== n) }) }
             function buy(cost, owned, grant, el) {
                 if (!owned) {
                     if (save.coins < cost) { var sp = el.lastChild; sp.textContent = el.classList.contains('card') ? 'Not enough coins' : '✖'; setTimeout(refreshUI, 1200); return false }
@@ -1654,7 +1727,7 @@
                 $('ovTitle').textContent = reason || 'Crash!'; $('ovScore').textContent = sc; $('ovBest').textContent = best; $('ovCoins').textContent = '🪙 ' + coins; $('ovRec').style.display = recBroken ? 'block' : 'none';
 
 
-                save.coins += coins; persist(); commitRun(); var ob = $('ovBox'); ob.style.display = runBoxes ? 'block' : 'none'; ob.textContent = '🎁 ' + runBoxes + ' mission box' + (runBoxes > 1 ? 'es' : '') + ' earned! Open in Daily Missions.'; refreshUI();
+                save.coins += coins; persist(); commitRun(); LB.submit(sc, coins); var ob = $('ovBox'); ob.style.display = runBoxes ? 'block' : 'none'; ob.textContent = '🎁 ' + runBoxes + ' mission box' + (runBoxes > 1 ? 'es' : '') + ' earned! Open in Daily Missions.'; refreshUI();
             }
             function start() { initAudio(); gyroBase = null; paused = false; keys.left = keys.right = keys.brake = keys.boost = false; reset(); show(null); running = true; bgm('play') }
             function pauseGame() {
@@ -1666,7 +1739,7 @@
             function saveRun() {
                 var sc = Math.floor(score);
                 if (sc > best) { best = sc; try { localStorage.setItem('roadrush3d-best', String(best)) } catch (e) { } }
-                bestEl.textContent = 'Best ' + best; save.coins += coins; persist(); commitRun();
+                bestEl.textContent = 'Best ' + best; save.coins += coins; persist(); commitRun(); LB.submit(sc, coins);
             }
             function toLobby() { paused = false; running = false; crashed = false; clearItems(); px = 0; vx = 0; speed = 18; baseSpd = 18; boosting = false; braking = false; player.position.z = 0; player.rotation.set(0, 0, 0); marks.forEach(function (m) { m.visible = false }); bgm(null); if (A && A.state === 'suspended') A.resume(); show('menu'); refreshUI() }
             document.getElementById('start').onclick = openConfirm; var fading = false;
@@ -1677,6 +1750,7 @@
             }
             $('go').onclick = startFade;
             window.addEventListener('keydown', function (e) {
+                if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
                 if (popOpen()) { if (e.key === 'Escape') closePop(); return }
                 if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { keys.left = true; e.preventDefault() }
                 if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { keys.right = true; e.preventDefault() }
@@ -1755,6 +1829,254 @@
                         else { var p = (e.requestFullscreen || e.webkitRequestFullscreen).call(e); if (p && p.catch) p.catch(function () { }) }
                     } catch (x) { }
                 };
+            })();
+
+            /* ================= ACCOUNT + GLOBAL LEADERBOARD (Supabase) ================= */
+            var LB = (function () {
+                // >>> PASTE YOUR SUPABASE VALUES HERE (Project Settings -> API) <<<
+                var SB_URL = 'https://ojsvaxaknnnzqiffieyi.supabase.co';   // e.g. https://abcdxyz.supabase.co
+                var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9qc3ZheGFrbm5uenFpZmZpZXlpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2MDg2OTQsImV4cCI6MjExMzE4NDY5NH0.wDgtpeb2vS87OnEvo70oj_kpujgQ4OhQJk9T_ZA5nKk';
+                var ready = SB_URL.indexOf('http') === 0 && SB_KEY.indexOf('PASTE') < 0;
+                // Supabase Auth needs an email, so a username is stored as username@EMAIL_DOMAIN behind the scenes (players never see it)
+                var EMAIL_DOMAIN = 'roadrush-game.com';
+                function toEmail(u) { return u.indexOf('@') >= 0 ? u : u.toLowerCase() + '@' + EMAIL_DOMAIN }
+                function userOf(e) { return String(e || '').split('@')[0] }
+                var CODES = 'AF AL DZ AD AO AR AM AU AT AZ BH BD BY BE BZ BJ BT BO BA BW BR BN BG BF BI KH CM CA CV CF TD CL CN CO KM CG CD CR CI HR CU CY CZ DK DJ DO EC EG SV GQ ER EE SZ ET FJ FI FR GA GM GE DE GH GR GT GN GW GY HT HN HK HU IS IN ID IR IQ IE IL IT JM JP JO KZ KE KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MR MU MX MD MC MN ME MA MZ MM NA NP NL NZ NI NE NG KP MK NO OM PK PS PA PG PY PE PH PL PT PR QA RO RU RW SA SN RS SC SL SG SK SI SO ZA KR SS ES LK SD SR SE CH SY TW TJ TZ TH TL TG TT TN TR TM UG UA AE GB US UY UZ VE VN YE ZM ZW'.split(' ');
+                var dn = null; try { dn = new Intl.DisplayNames(['en'], { type: 'region' }) } catch (e) { }
+                function cname(c) { try { return dn ? dn.of(c) : c } catch (e) { return c } }
+                function flag(c) { return 'https://flagcdn.com/w40/' + String(c).toLowerCase() + '.png' }
+                function fillAv(el, src, name) {
+                    el.innerHTML = '';
+                    if (src) { var im = new Image(); im.src = src; el.appendChild(im) } else el.textContent = name ? name.charAt(0).toUpperCase() : '🏎️';
+                }
+
+                // ---- local copies (profile + login session) ----
+                var prof = { name: '', cc: '', av: '' }, sess = null, tmpAv = '';
+                try { var p0 = JSON.parse(localStorage.getItem('rr3d-prof')); if (p0) { prof.name = p0.name || ''; prof.cc = p0.cc || ''; prof.av = p0.av || '' } } catch (e) { }
+                try { sess = JSON.parse(localStorage.getItem('rr3d-sess')) } catch (e) { }
+                function store() { try { localStorage.setItem('rr3d-prof', JSON.stringify(prof)) } catch (e) { } }
+                function storeSess() { try { if (sess) localStorage.setItem('rr3d-sess', JSON.stringify(sess)); else localStorage.removeItem('rr3d-sess') } catch (e) { } }
+
+                // ---- Supabase auth (plain fetch, no library) ----
+                function authPost(path, body) {
+                    return fetch(SB_URL + '/auth/v1/' + path, { method: 'POST', headers: { 'apikey': SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+                        .catch(function () { var er = new Error('No internet connection'); er.net = true; throw er })
+                        .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.msg || j.error_description || j.message || 'Error'); return j }) });
+                }
+                function setSess(j) { sess = { at: j.access_token, rt: j.refresh_token, exp: Date.now() + ((j.expires_in || 3600) - 60) * 1000, uid: j.user.id, email: j.user.email, username: userOf(j.user.email) }; storeSess() }
+                function token() {
+                    if (!sess) return Promise.reject(new Error('login'));
+                    if (Date.now() < sess.exp) return Promise.resolve(sess.at);
+                    return authPost('token?grant_type=refresh_token', { refresh_token: sess.rt }).then(function (j) { setSess(j); return sess.at })
+                        .catch(function (e) { if (e && e.net) throw e; sess = null; storeSess(); throw new Error('login') });
+                }
+                function userH(t) { return { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json' } }
+                function anonH() { return { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY } }
+                function rpc(name, cc, av, sc, co) {
+                    return token().then(function (t) {
+                        return fetch(SB_URL + '/rest/v1/rpc/submit_score', { method: 'POST', headers: userH(t), body: JSON.stringify({ p_name: name, p_country: cc, p_avatar: av || null, p_score: sc, p_coins: co }) });
+                    }).then(function (r) { if (!r.ok) throw new Error('save failed') });
+                }
+                function fetchMine() {
+                    return token().then(function (t) { return fetch(SB_URL + '/rest/v1/players?select=name,country,avatar&id=eq.' + sess.uid, { headers: userH(t) }) })
+                        .then(function (r) { if (!r.ok) return r.text().then(function (x) { throw new Error('Profile load failed (' + r.status + '): ' + x.slice(0, 140)) }); return r.json() }).then(function (rows) { return rows[0] || null });
+                }
+
+                // ---- progress (cloud save in table player_progress) ----
+                var progLoaded = false, pulling = false, saveT = null;
+                function fetchProgress() {
+                    return token().then(function (t) { return fetch(SB_URL + '/rest/v1/player_progress?select=data,updated_at&user_id=eq.' + sess.uid, { headers: userH(t) }) })
+                        .then(function (r) { if (!r.ok) return r.text().then(function (x) { throw new Error('Progress load failed (' + r.status + '): ' + x.slice(0, 140)) }); return r.json() }).then(function (rows) { return rows[0] || null });
+                }
+                function pushProgress(keep) {
+                    if (!ready || !sess) return Promise.resolve();
+                    var body = JSON.stringify({ user_id: sess.uid, data: { save: save, best: best } });
+                    return token().then(function (t) {
+                        var h = userH(t); h['Prefer'] = 'resolution=merge-duplicates,return=minimal';
+                        return fetch(SB_URL + '/rest/v1/player_progress?on_conflict=user_id', { method: 'POST', headers: h, body: body, keepalive: !!keep });
+                    }).then(function (r) { if (!r.ok) throw new Error('save failed') });
+                }
+                function applyRemote(d) {
+                    var oc = save.car, op = paintOf(save.car);
+                    loadSave(d.save);
+                    best = Math.max(best, parseInt(d.best) || 0);
+                    try { localStorage.setItem('rr3d-save2', JSON.stringify(save)); localStorage.setItem('roadrush3d-best', String(best)) } catch (e) { }
+                    bestEl.textContent = 'Best ' + best;
+                    applyMap(byId(MAPS, save.map));
+                    if (!player || save.car !== oc || paintOf(save.car) !== op) buildPlayer();
+                    refreshUI();
+                }
+                // load progress from the database. Right after login the cloud copy wins; on app start a newer offline copy is kept and uploaded.
+                function pull(keepNewerLocal) {
+                    if (pulling) return Promise.resolve(); pulling = true;
+                    return fetchProgress().then(function (row) {
+                        var lt = 0; try { lt = parseInt(localStorage.getItem('rr3d-save-t')) || 0 } catch (e) { }
+                        var useRemote = row && row.data && row.data.save && !(keepNewerLocal && lt > Date.parse(row.updated_at));
+                        progLoaded = true;
+                        if (useRemote) applyRemote(row.data); else return pushProgress();
+                    }).then(function () { pulling = false }, function (e) { pulling = false; throw e });
+                }
+                function queueSave() {
+                    if (!ready || !sess) return;
+                    if (!progLoaded) { pull(true).catch(function () { }); return }
+                    clearTimeout(saveT); saveT = setTimeout(function () { saveT = null; pushProgress().catch(function () { }) }, 1500);
+                }
+                function flush() { if (!saveT || !progLoaded) return; clearTimeout(saveT); saveT = null; pushProgress(true).catch(function () { }) }
+                document.addEventListener('visibilitychange', function () { if (document.hidden) flush() });
+                window.addEventListener('pagehide', flush);
+                function resetLocal() {
+                    progLoaded = false; clearTimeout(saveT); saveT = null;
+                    loadSave({}); best = 0; bestEl.textContent = 'Best 0';
+                    try { localStorage.removeItem('rr3d-save2'); localStorage.removeItem('rr3d-save-t'); localStorage.removeItem('roadrush3d-best') } catch (e) { }
+                    applyMap(byId(MAPS, save.map)); buildPlayer(); refreshUI();
+                }
+
+                // ---- gate: where must the player go before the menu? ----
+                function needs() {
+                    if (!ready) return prof.name ? null : 'scrProf';
+                    if (!sess) return 'scrAuth';
+                    return prof.name ? null : 'scrProf';
+                }
+                function gate(n) {
+                    if (n === 'menu') { var need = needs(); if (need) n = need }
+                    if (n === 'scrAuth') setAuthTab('in');
+                    if (n === 'scrProf') renderProf();
+                    document.body.classList.toggle('nobk', n === 'scrAuth' || (n === 'scrProf' && !prof.name));
+                    return n;
+                }
+
+                // ---- top-left badge ----
+                function paintChip() {
+                    var c = $('pfChip'), fl = c.querySelector('.cfl');
+                    var cav = c.querySelector('.cav');
+                    if (prof.av) fillAv(cav, prof.av, prof.name);
+                    else cav.innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="sil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3f1ff"/><stop offset="1" stop-color="#8fc6ff"/></linearGradient></defs><circle cx="32" cy="24" r="11.5" fill="url(#sil)"/><path d="M9 64c0-15 10-23 23-23s23 8 23 23z" fill="url(#sil)"/></svg>';
+                    c.querySelector('.cnm').textContent = prof.name || 'Guest';
+                    c.querySelector('.ccn').textContent = prof.cc ? cname(prof.cc) : 'Tap to set up';
+                    if (prof.cc) { fl.src = flag(prof.cc); fl.style.display = '' } else fl.style.display = 'none';
+                }
+
+                // ---- login / sign-up screen ----
+                var amode = 'in';
+                function setAuthTab(m) {
+                    amode = m; $('auT1').classList.toggle('sel', m === 'in'); $('auT2').classList.toggle('sel', m === 'up');
+                    $('auGo').textContent = m === 'in' ? 'Log in' : 'Create account'; $('auPass').autocomplete = m === 'in' ? 'current-password' : 'new-password'; $('auMsg').textContent = '';
+                }
+                function friendly(m) {
+                    if (/invalid login/i.test(m)) return 'Wrong username or password';
+                    if (/already registered|already been registered/i.test(m)) return 'That username is taken. Pick another one, or log in.';
+                    if (/confirm/i.test(m)) return 'Account is not active yet. Please try again later.';
+                    if (/invalid/i.test(m) && /email/i.test(m)) return 'That username is not allowed. Try another one.';
+                    if (/rate limit/i.test(m)) return 'Too many tries. Please wait a few minutes.';
+                    return m;
+                }
+                function doAuth() {
+                    var un = $('auUser').value.trim(), pw = $('auPass').value, msg = $('auMsg'), btn = $('auGo');
+                    if (!ready) { msg.textContent = 'Server is not set up yet.'; return }
+                    var legacy = amode === 'in' && /^\S+@\S+\.\S+$/.test(un);   // old accounts that were made with an email can still log in
+                    if (!legacy && !/^[A-Za-z0-9_]{3,16}$/.test(un)) { msg.textContent = 'Username: 3-16 letters, numbers or _'; return }
+                    if (pw.length < 6) { msg.textContent = 'Password must be at least 6 characters'; return }
+                    var em = toEmail(un);
+                    msg.textContent = 'Please wait…'; btn.disabled = true;
+                    (amode === 'in' ? authPost('token?grant_type=password', { email: em, password: pw }) : authPost('signup', { email: em, password: pw }))
+                        .then(function (j) {
+                            if (!j.access_token) { setAuthTab('in'); msg.textContent = 'Account created! Now log in.'; return }
+                            setSess(j); $('auPass').value = '';
+                            return fetchMine().then(function (row) {
+                                if (row) { prof.name = row.name; prof.cc = row.country; prof.av = row.avatar || '' } else { prof.name = ''; prof.cc = ''; prof.av = '' }
+                                return pull(false);
+                            }).then(function () { store(); paintChip(); show('menu') });
+                        })
+                        .catch(function (e) { msg.textContent = friendly(e.message || 'Something went wrong') })
+                        .then(function () { btn.disabled = false });
+                }
+                $('auT1').onclick = function () { setAuthTab('in') };
+                $('auT2').onclick = function () { setAuthTab('up') };
+                $('auGo').onclick = doAuth;
+                $('auPass').onkeydown = function (e) { if (e.key === 'Enter') doAuth() };
+
+                // ---- profile screen ----
+                var sel = $('pfCountry');
+                sel.innerHTML = '<option value="">Select your country</option>' + CODES.map(function (c) { return [cname(c), c] }).sort(function (a, b) { return a[0] < b[0] ? -1 : 1 }).map(function (a) { return '<option value="' + a[1] + '">' + a[0] + '</option>' }).join('');
+                function paintAv() { fillAv($('pfAv'), tmpAv, $('pfName').value.trim()) }
+                function renderProf() {
+                    tmpAv = prof.av; $('pfName').value = prof.name; sel.value = prof.cc; paintAv();
+                    var first = !prof.name;
+                    $('pfTitle').textContent = first ? 'Welcome, driver!' : 'Profile'; $('pfIntro').style.display = first ? '' : 'none';
+                    $('pfMsg').textContent = ready ? '' : 'Leaderboard server not set up yet.';
+                    $('pfAcct').textContent = sess ? 'Signed in as ' + (sess.username || userOf(sess.email)) : ''; $('pfOut').style.display = sess ? '' : 'none';
+                }
+                $('pfName').oninput = paintAv;
+                $('pfPick').onclick = function () { $('pfFile').click() };
+                $('pfFile').onchange = function () {
+                    var f = this.files && this.files[0]; if (!f) return;
+                    var rd = new FileReader();
+                    rd.onload = function () {
+                        var im = new Image();
+                        im.onload = function () {
+                            var s = Math.min(im.width, im.height), cv = document.createElement('canvas'); cv.width = cv.height = 72;
+                            cv.getContext('2d').drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, 72, 72);
+                            tmpAv = cv.toDataURL('image/jpeg', 0.7); paintAv();
+                        };
+                        im.src = rd.result;
+                    };
+                    rd.readAsDataURL(f);
+                };
+                $('pfSave').onclick = function () {
+                    var n = $('pfName').value.trim(), cc = sel.value, msg = $('pfMsg'), first = !prof.name, btn = this;
+                    if (n.length < 2) { msg.textContent = 'Name must be 2-16 characters'; return }
+                    if (!cc) { msg.textContent = 'Please choose your country'; return }
+                    function done() { prof.name = n; prof.cc = cc; prof.av = tmpAv; store(); paintChip(); if (first) show('menu'); else msg.textContent = 'Saved ✓' }
+                    if (!ready) { done(); return }
+                    msg.textContent = 'Saving…'; btn.disabled = true;
+                    rpc(n, cc, tmpAv, 0, 0).then(done)
+                        .catch(function (e) { if (e && e.message === 'login') show('scrAuth'); else msg.textContent = 'Could not save. Check your internet and try again.' })
+                        .then(function () { btn.disabled = false });
+                };
+                $('pfOut').onclick = function () {
+                    clearTimeout(saveT); saveT = null;
+                    (progLoaded ? pushProgress().catch(function () { }) : Promise.resolve()).then(function () {
+                        sess = null; storeSess(); prof.name = ''; prof.cc = ''; prof.av = ''; store(); resetLocal(); paintChip(); show('menu');
+                    });
+                };
+                $('pfChip').onclick = function () { show('scrProf') };
+
+                // ---- submit after a run ----
+                function submit(sc, co) {
+                    var el = $('ovLb'); el.style.display = 'none';
+                    if (!ready || !sess || !prof.name) return;
+                    rpc(prof.name, prof.cc, prof.av, sc, co).then(function () { el.textContent = '🌍 Leaderboard updated'; el.style.display = 'block' })
+                        .catch(function (e) { el.textContent = e && e.message === 'login' ? '⚠️ Please log in again to post scores' : '⚠️ Could not reach leaderboard'; el.style.display = 'block' });
+                }
+
+                // ---- leaderboard screen ----
+                var mode = 'best_score';
+                function setTab(m) { mode = m; $('lbT1').classList.toggle('sel', m === 'best_score'); $('lbT2').classList.toggle('sel', m === 'best_coins'); load() }
+                function load() {
+                    var list = $('lbList'), msg = $('lbMsg'); list.innerHTML = '';
+                    if (!ready) { msg.textContent = 'Leaderboard is not set up yet.'; return }
+                    msg.textContent = 'Loading…';
+                    fetch(SB_URL + '/rest/v1/players?select=id,name,country,avatar,best_score,best_coins&' + mode + '=gt.0&order=' + mode + '.desc&limit=50', { headers: anonH() })
+                        .then(function (r) { if (!r.ok) throw 0; return r.json() })
+                        .then(function (rows) {
+                            msg.textContent = rows.length ? '' : 'No scores yet. Be the first!';
+                            rows.forEach(function (r, i) {
+                                var d = document.createElement('div'); d.className = 'lbr' + (sess && r.id === sess.uid ? ' me' : '');
+                                var rk = document.createElement('span'); rk.className = 'rk'; rk.textContent = i < 3 ? ['🥇', '🥈', '🥉'][i] : (i + 1);
+                                var av = document.createElement('span'); av.className = 'av'; fillAv(av, r.avatar, r.name);
+                                var fl = new Image(); fl.className = 'fl'; fl.src = flag(r.country); fl.alt = r.country; fl.title = cname(r.country);
+                                var nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = r.name;
+                                var vl = document.createElement('span'); vl.className = 'vl'; vl.textContent = (mode === 'best_coins' ? '🪙 ' : '') + r[mode];
+                                d.appendChild(rk); d.appendChild(av); d.appendChild(fl); d.appendChild(nm); d.appendChild(vl); list.appendChild(d);
+                            });
+                        }).catch(function () { msg.textContent = 'Could not load leaderboard. Check internet.' });
+                }
+                $('lbT1').onclick = function () { setTab('best_score') };
+                $('lbT2').onclick = function () { setTab('best_coins') };
+                $('bLb').onclick = function () { show('scrLb'); setTab(mode) };
+                paintChip();
+                if (ready && sess) setTimeout(function () { pull(true).catch(function () { }) }, 0);
+                return { submit: submit, gate: gate, queueSave: queueSave };
             })();
             requestAnimationFrame(frame);
         })();
