@@ -198,6 +198,31 @@
         #scrPause .mb { width: 80%; max-width: 300px }
         #scrPause .seg button { padding: 10px 2px; font-size: .78rem }
         #scrPause .tag { margin: 4px 0 0 }
+        /* ===== device picker ===== */
+        #scrDev { justify-content: center; z-index: 6 }
+        #scrDev p.sub { margin: 0 0 6px; opacity: .85 }
+        .dev { display: flex; gap: 14px; width: 100%; max-width: 640px }
+        .devb { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 22px 10px; min-height: 220px; background: linear-gradient(#2e3b41, #232d32); border: 2px solid rgba(255, 255, 255, .18); border-radius: 18px; box-shadow: 0 6px 18px rgba(0, 0, 0, .45); font-size: 1.25rem; letter-spacing: .03em; transition: transform .1s, border-color .15s }
+        .devb svg { width: 100%; max-width: 150px; height: auto; display: block }
+        .devb:hover, .devb:focus-visible { border-color: var(--line) }
+        .devb:active { transform: scale(.97) }
+        /* rotate hint (phone mode, held upright) */
+        #rotHint { display: none; position: fixed; inset: 0; z-index: 50; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: #0a0e10; color: #fff; text-align: center; padding: 24px; font-weight: 700; font-size: 1.15rem }
+        #rotHint svg { width: 90px; height: 90px; animation: rot 2s ease-in-out infinite }
+        @keyframes rot { 0%, 25% { transform: rotate(0) } 65%, 100% { transform: rotate(-90deg) } }
+        @media (orientation:portrait) { body.dev-phone #rotHint { display: flex } }
+        /* short landscape screens */
+        @media (orientation:landscape) and (max-height:520px) {
+            body.dev-phone .scr>* { max-width: 680px }
+            body.dev-phone #title { font-size: 2.6rem; margin-bottom: 14px; padding: 6px 18px }
+            body.dev-phone #menu .mb { flex-direction: row; flex-wrap: wrap; justify-content: center; width: 90%; max-width: 520px }
+            body.dev-phone #menu .mb button { flex: 1 1 140px }
+            body.dev-phone .devb { min-height: 150px; padding: 12px 8px }
+            body.dev-phone .devb svg { max-width: 100px }
+            #scrDev .dev { max-width: 560px }
+            #scrDev .devb { min-height: 150px; padding: 12px 8px; gap: 8px }
+            #scrDev .devb svg { max-width: 100px }
+        }
     </style>
 </head>
 
@@ -228,6 +253,14 @@
         <div id="confetti" class="confetti"></div>
         <div id="toast" class="toast"></div>
         <div id="camLbl" class="camlbl"></div>
+        <div class="overlay scr hidden" id="scrDev">
+            <h2>Where are you playing?</h2>
+            <p class="sub">Pick your device for the best experience.</p>
+            <div class="dev">
+                <button class="devb" id="devPC" aria-label="Play on PC"><svg viewBox="0 0 120 100" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="12" y="8" width="96" height="58" rx="6" fill="#1b2428"/><rect x="20" y="16" width="80" height="42" rx="2" fill="#3df2ff" fill-opacity=".25" stroke="none"/><path d="M60 66v14M42 82h36"/><rect x="26" y="90" width="68" height="8" rx="3" fill="#1b2428"/></svg><span>PC</span></button>
+                <button class="devb" id="devPhone" aria-label="Play on phone"><svg viewBox="0 0 120 100" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="22" width="100" height="56" rx="10" fill="#1b2428"/><rect x="20" y="28" width="80" height="44" rx="3" fill="#f2c14e" fill-opacity=".25" stroke="none"/><circle cx="15" cy="50" r="1.5" fill="#fff"/></svg><span>Phone</span></button>
+            </div>
+        </div>
         <div class="overlay" id="menu">
             <h2 id="title">Road Rush 3D</h2>
             <p id="msg"></p>
@@ -250,6 +283,11 @@
                 <div class="tag" style="--tc:#1e88e5">🔊 Sound &amp; Music</div>
                 <label class="lbl">Music volume <input type="range" id="vol" min="0" max="100"></label>
                 <p class="lbl">Only changes the background music. Car and game sounds stay the same.</p>
+            </div>
+            <div class="sec">
+                <div class="tag" style="--tc:#4caf50">📱 Device</div>
+                <div class="seg" id="devSeg"></div>
+                <p class="lbl">Phone goes fullscreen in landscape. PC keeps the normal screen.</p>
             </div>
             <div class="sec">
                 <div class="tag" style="--tc:#8d5fd3">👁️ POV</div>
@@ -309,6 +347,7 @@
                     id="ovRestart">Restart</button><button id="ovLobby" class="alt">Back to lobby</button>
             </div>
         </div>
+        <div id="rotHint"><svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><rect x="19" y="6" width="26" height="52" rx="5"/><circle cx="32" cy="52" r="1.5" fill="#fff"/></svg><div>Rotate your phone to landscape</div></div>
         <div id="fade">Loading…</div>
         <div class="overlay" id="scrLoad">
             <h2>Road Rush 3D</h2>
@@ -1072,7 +1111,7 @@
                 persist(); pvClose('menu');
                 if (fromConf) { fromConf = false; openConfirm() }   // back to "Ready to race?" with the new pick
             };
-            var SCR = ['menu', 'scrMaps', 'scrCars', 'scrSet', 'scrConf', 'scrLoad', 'scrPrev', 'scrPause', 'scrOver'], cur = 'menu';
+            var SCR = ['scrDev', 'menu', 'scrMaps', 'scrCars', 'scrSet', 'scrConf', 'scrLoad', 'scrPrev', 'scrPause', 'scrOver'], cur = 'menu';
             function show(n) { cur = n; document.body.classList.toggle('playing', n === null); if (n !== 'scrConf' && cfOn) cfClose(); if (player && !pvOn && !cfOn) player.visible = n !== 'menu'; document.body.classList.toggle('noWallet', n === null || n === 'scrLoad' || n === 'scrPause' || n === 'scrOver'); document.body.classList.toggle('ingame', n === null || n === 'scrPause' || n === 'scrOver'); document.body.classList.toggle('sub', ['scrMaps', 'scrCars', 'scrSet', 'scrConf', 'scrPrev'].indexOf(n) >= 0); if (n !== 'scrOver') $('scrOver').classList.remove('in'); document.body.classList.remove('crashed'); SCR.forEach(function (s) { $(s).classList.toggle('hidden', s !== n) }) }
             function buy(cost, owned, grant, el) {
                 if (!owned) {
@@ -1203,6 +1242,7 @@
                 list.forEach(function (x) { var b = document.createElement('button'); b.className = x[0] === curv ? 'sel' : ''; b.textContent = x[1]; b.onclick = function () { fn(x[0]) }; box.appendChild(b) });
             }
             function renderSet() {
+                seg('devSeg', [['pc', '💻 PC'], ['phone', '📱 Phone']], save.device, function (v) { chooseDevice(v, true) });
                 seg('povSeg', POVS, save.pov, function (v) { save.pov = v; persist(); renderSet() });
                 seg('ctlSeg', CTLS, save.ctl, function (v) { save.ctl = v; persist(); applyControls(); if (v === 'gyro') enableGyro(); renderSet() });
                 var c = CTLS.filter(function (x) { return x[0] === save.ctl })[0] || CTLS[1];
@@ -1250,7 +1290,7 @@
                 show('scrLoad'); setTimeout(buildThumbs, 60); var p = 0, tx = ['Warming up the engine…', 'Building the road…', 'Painting the cars…', 'Ready!'];
                 var iv = setInterval(function () {
                     p = Math.min(100, p + 4 + Math.random() * 7); $('lbar').style.width = p + '%'; $('ltxt').textContent = tx[Math.min(3, Math.floor(p / 34))];
-                    if (p >= 100) { clearInterval(iv); setTimeout(function () { show('menu') }, 250) }
+                    if (p >= 100) { clearInterval(iv); setTimeout(function () { show('scrDev') }, 250) }
                 }, 90);
             }
             applyMap(byId(MAPS, save.map)); buildPlayer(); refreshUI(); boot();
@@ -1388,7 +1428,7 @@
                 setTimeout(function () { box.innerHTML = '' }, 3400);
             }
 
-            var OPAQUE = { scrMaps: 1, scrCars: 1, scrSet: 1, scrConf: 1, scrPrev: 1, scrLoad: 1 };
+            var OPAQUE = { scrDev: 1, scrMaps: 1, scrCars: 1, scrSet: 1, scrConf: 1, scrPrev: 1, scrLoad: 1 };
             var perfT = 0, perfN = 0, lookS = 0;
             function frame(t) {
                 var raw = Math.min(0.1, (t - last) / 1000 || 0.016), dt = Math.min(0.05, raw); last = t;
@@ -1463,7 +1503,7 @@
                 if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { keys.brake = true; e.preventDefault() }
                 if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === 'Shift') { keys.boost = true; e.preventDefault() }
                 if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') { if (running) pauseGame(); else if (cur === 'scrPause') resumeGame() }
-                if ((e.key === 'Enter' || e.key === ' ') && !running && !(e.target.closest && e.target.closest('.dd'))) { e.preventDefault(); if (cur === 'scrConf') startFade(); else if (cur === 'scrOver') start(); else if (cur === 'menu') openConfirm() }
+                if ((e.key === 'Enter' || e.key === ' ') && !running && !(e.target.closest && e.target.closest('.dd')) && cur !== 'scrDev') { e.preventDefault(); if (cur === 'scrConf') startFade(); else if (cur === 'scrOver') start(); else if (cur === 'menu') openConfirm() }
             });
             window.addEventListener('keyup', function (e) {
                 if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
@@ -1495,6 +1535,36 @@
             $('camBtn').onclick = cyclePov; $('pResume').onclick = resumeGame; $('pRestart').onclick = start;
             $('pQuit').onclick = function () { saveRun(); toLobby() };
             $('ovRestart').onclick = start; $('ovLobby').onclick = toLobby;
+            // ---- device picker: PC keeps the screen as is, Phone goes fullscreen + landscape ----
+            function goLandscape() {
+                var d = document, e = d.documentElement, so = screen.orientation;
+                function lock() { try { if (so && so.lock) { var r = so.lock('landscape'); if (r && r.catch) r.catch(function () { }) } } catch (x) { } }
+                try {
+                    if (!(d.fullscreenElement || d.webkitFullscreenElement) && (e.requestFullscreen || e.webkitRequestFullscreen)) {
+                        var p = (e.requestFullscreen || e.webkitRequestFullscreen).call(e);
+                        if (p && p.then) p.then(lock).catch(function () { lock() }); else lock();
+                    } else lock();
+                } catch (x) { lock() }
+            }
+            function chooseDevice(dv, stay) {
+                save.device = dv; document.body.classList.toggle('dev-phone', dv === 'phone');
+                if (dv === 'phone') {
+                    goLandscape();
+                    if (save.ctl === 'keys') { save.ctl = 'buttons'; applyControls() }
+                } else {
+                    try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock() } catch (x) { }
+                }
+                persist(); initAudio(); refreshUI(); if (!stay) show('menu');
+                setTimeout(function () { window.dispatchEvent(new Event('resize')) }, 400);
+            }
+            $('devPC').onclick = function () { chooseDevice('pc') };
+            $('devPhone').onclick = function () { chooseDevice('phone') };
+            // phone held upright while playing: pause until it is rotated
+            if (window.matchMedia) {
+                var mqP = window.matchMedia('(orientation: portrait)');
+                var onOri = function () { if (mqP.matches && document.body.classList.contains('dev-phone') && running) pauseGame(); window.dispatchEvent(new Event('resize')) };
+                if (mqP.addEventListener) mqP.addEventListener('change', onOri); else if (mqP.addListener) mqP.addListener(onOri);
+            }
             document.addEventListener('visibilitychange', function () { if (document.hidden && running) pauseGame() });
             (function () {
                 var d = document, e = d.documentElement, b = $('fs');
