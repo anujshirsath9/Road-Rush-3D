@@ -163,6 +163,11 @@
         .tag { display: flex; align-items: center; gap: 8px; width: 100%; margin: 0 0 8px; padding: 0; background: none; border: 0; border-radius: 0; color: color-mix(in srgb, var(--tc, #888) 55%, #fff); font-size: .78rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; text-align: left }
         .tag::after { content: ""; flex: 1; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--tc, #888), transparent) }
         .hidden { display: none }
+        .chestb { flex: none; width: 46px; height: 46px; padding: 0; font-size: 1.5rem; border-radius: 12px; background: linear-gradient(#ffd75e, #f2a900); box-shadow: 0 0 0 2px rgba(255, 255, 255, .3); animation: chestWig 1.6s ease-in-out infinite }
+        .mst.lockd { opacity: .35; filter: grayscale(1); font-size: 1.4rem }
+        @keyframes chestWig { 0%, 60%, 100% { transform: rotate(0) } 70% { transform: rotate(-10deg) } 80% { transform: rotate(10deg) } 90% { transform: rotate(-6deg) } }
+        @media (prefers-reduced-motion:reduce) { .chestb { animation: none } }
+        #pvUp { width: 100%; background: #2f4a55; border: 2px solid var(--line) }
         #fade { position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: #0a0e10; color: #fff; font-weight: 700; letter-spacing: .08em; opacity: 0; pointer-events: none; transition: opacity .28s ease }
         #fade.on { opacity: 1; pointer-events: auto }
         .pad { display: flex; gap: 8px; width: min(94vw, 420px) }
@@ -223,6 +228,64 @@
             #scrDev .devb { min-height: 150px; padding: 12px 8px; gap: 8px }
             #scrDev .devb svg { max-width: 100px }
         }
+        /* ===== popups, missions, upgrades, mystery box ===== */
+        .pop { position: absolute; inset: 0; z-index: 12; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(6, 9, 10, .72) }
+        .pop.hidden { display: none }
+        .popcard { position: relative; width: min(94vw, 460px); max-height: min(94%, 640px); overflow-y: auto; background: linear-gradient(#22313a, #172025); color: #fff; border-radius: 16px; padding: 16px 14px 14px; box-shadow: 0 14px 40px rgba(0, 0, 0, .6), 0 0 0 2px rgba(255, 255, 255, .12); animation: popin .22s ease-out }
+        @keyframes popin { from { transform: translateY(14px) scale(.94); opacity: 0 } }
+        .popx { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; padding: 0; border-radius: 50%; background: #2a3338 }
+        .popcard h2 { margin: 0 38px 2px 0; font-family: Impact, "Arial Black", sans-serif; font-weight: 400; font-size: 1.5rem }
+        .popsub { margin: 0 0 10px; font-size: .82rem; opacity: .8 }
+        .mrow { display: flex; gap: 10px; align-items: center; background: #2a3338; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; border-left: 6px solid #888 }
+        .mrow.done, .mrow.pulse { border-left-color: #4caf50 }
+        .mrow.pulse { animation: pulse .6s ease-out }
+        @keyframes pulse { 40% { background: #3b5a3f } }
+        .mic { font-size: 1.5rem; width: 30px; text-align: center }
+        .mtx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px }
+        .mtx b { font-size: .92rem }
+        .mtx small { font-weight: 400; opacity: .75 }
+        .mbar { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .18); overflow: hidden }
+        .mbar i { display: block; height: 100%; background: var(--line) }
+        .mrow.done .mbar i { background: #4caf50 }
+        .mnum { font-size: .74rem; opacity: .85 }
+        .mst { font-weight: 800; font-size: .8rem; white-space: nowrap }
+        .boxbar { display: flex; align-items: center; gap: 10px; background: rgba(242, 193, 78, .12); border: 1px solid rgba(242, 193, 78, .45); border-radius: 12px; padding: 10px 12px }
+        .mats { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px }
+        .mats u { text-decoration: none; background: rgba(255, 255, 255, .12); border-radius: 8px; padding: 3px 9px; font-weight: 700; font-size: .85rem }
+        .pips { display: flex; gap: 4px }
+        .pips i { width: 26px; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .2) }
+        .pips i.on { background: var(--line) }
+        .lack { color: #ff8a80 }
+        .badge { background: #fff; color: var(--accent); border-radius: 10px; padding: 0 7px; margin-left: 6px; font-size: .8rem }
+        .mtoast { position: absolute; top: calc(70px + env(safe-area-inset-top, 0px)); left: 50%; z-index: 6; transform: translate(-50%, -10px); opacity: 0; transition: opacity .3s, transform .3s; pointer-events: none; background: linear-gradient(#ffd75e, #f2a900); color: #3a2600; font-weight: 800; padding: 8px 16px; border-radius: 12px; max-width: 80%; text-align: center }
+        .mtoast.show { opacity: 1; transform: translate(-50%, 0) }
+        .bstage { position: relative; width: 260px; height: 240px; margin: 6px auto 0 }
+        .chest { position: absolute; left: 50%; bottom: 10px; width: 150px; height: 112px; margin-left: -75px; perspective: 520px }
+        .bstage.shake .chest { animation: shake .12s linear 8 }
+        @keyframes shake { 25% { transform: translateX(-5px) rotate(-3deg) } 75% { transform: translateX(5px) rotate(3deg) } }
+        .ch-base { position: absolute; left: 0; right: 0; bottom: 0; height: 66px; border-radius: 4px 4px 10px 10px; background: linear-gradient(#a8703a, #7a4a22); box-shadow: inset 0 0 0 3px #4a2c12 }
+        .ch-base::before, .ch-base::after, .lf::before, .lf::after { content: ""; position: absolute; top: 0; bottom: 0; width: 16px; background: linear-gradient(90deg, #d9a21b, #f6cf4a, #d9a21b); box-shadow: inset 0 0 0 2px #7a5600 }
+        .ch-base::before, .lf::before { left: 16px }
+        .ch-base::after, .lf::after { right: 16px }
+        .lock { position: absolute; left: 50%; top: -8px; z-index: 2; width: 24px; height: 28px; margin-left: -12px; border-radius: 5px; background: linear-gradient(#ffe27a, #d9a21b); box-shadow: inset 0 0 0 3px #7a5600 }
+        .ch-in { position: absolute; left: 6px; right: 6px; bottom: 60px; height: 12px; border-radius: 6px 6px 0 0; background: radial-gradient(ellipse at 50% 100%, #fff6b8, #e0a21b 60%, #4a2c12); opacity: 0 }
+        .ch-lid { position: absolute; left: 0; right: 0; bottom: 64px; height: 46px; transform-origin: 50% 100%; transform-style: preserve-3d }
+        .ch-lid>div { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden }
+        .lf { border-radius: 40px 40px 4px 4px / 30px 30px 4px 4px; background: linear-gradient(#c58445, #8f5a2b); box-shadow: inset 0 0 0 3px #4a2c12; overflow: hidden }
+        .lb { transform: rotateX(180deg); border-radius: 4px; background: linear-gradient(#4a2c12, #2a1608); box-shadow: inset 0 0 0 4px #d9a21b }
+        .bstage.open .ch-lid { animation: lid .6s cubic-bezier(.2, .9, .3, 1.2) forwards }
+        @keyframes lid { to { transform: rotateX(118deg) } }
+        .bstage.open .ch-in { opacity: 1 }
+        .beam { position: absolute; left: 50%; bottom: 96px; width: 200px; height: 190px; margin-left: -100px; background: linear-gradient(to top, rgba(255, 226, 120, .85), rgba(255, 226, 120, 0)); clip-path: polygon(35% 100%, 65% 100%, 100% 0, 0 0); opacity: 0; transform-origin: 50% 100%; transform: scaleY(.2) }
+        .bstage.open .beam { animation: beam .7s ease-out forwards }
+        @keyframes beam { to { opacity: .9; transform: none } }
+        .prize { position: absolute; left: 50%; bottom: 104px; width: 220px; margin-left: -110px; text-align: center; opacity: 0; transform: translateY(40px) scale(.3) }
+        .bstage.reveal .prize { animation: prize .7s cubic-bezier(.2, 1.3, .4, 1) forwards }
+        @keyframes prize { to { opacity: 1; transform: translateY(-30px) } }
+        .prize span { display: block; font-size: 3rem; line-height: 1; filter: drop-shadow(0 0 10px #ffe27a) }
+        .prize b { display: block; font-size: 1.05rem; color: #ffe27a; text-shadow: 0 2px 6px #000 }
+        .boxbtns { display: flex; gap: 8px; justify-content: center; margin-top: 8px; min-height: 42px }
+        @media (prefers-reduced-motion:reduce) { .popcard, .bstage.shake .chest { animation: none } .bstage.open .ch-lid, .bstage.open .beam, .bstage.reveal .prize { animation-duration: .01s } }
     </style>
 </head>
 
@@ -251,7 +314,7 @@
                 aria-label="Change camera view">📷</button><button id="fs" aria-label="Full screen">⛶</button></div>
         <button id="topBack" aria-label="Back">← Back</button>
         <div id="confetti" class="confetti"></div>
-        <div id="toast" class="toast"></div>
+        <div id="toast" class="toast"></div><div id="mToast" class="mtoast"></div>
         <div id="camLbl" class="camlbl"></div>
         <div class="overlay scr hidden" id="scrDev">
             <h2>Where are you playing?</h2>
@@ -320,12 +383,13 @@
                         height="225"></canvas>
                     <p id="cfCarN"></p>
                 </div>
-            </div><button id="go">Start driving</button>
+            </div><button id="bMis" class="alt">🎯 Daily Missions<b class="badge hidden" id="misBadge"></b></button><button id="go">Start driving</button>
         </div>
         <div class="overlay scr hidden" id="scrPrev">
             <h2 id="pvName"></h2>
             <div class="pv" id="pvBox"></div>
             <div class="sw" id="pvSw"></div>
+            <button id="pvUp" class="alt hidden">🔧 Upgrade car</button>
             <p class="lbl" id="pvInfo"></p>
             <p class="pvmsg" id="pvMsg"></p><button id="pvBuy">Buy</button>
         </div>
@@ -343,10 +407,12 @@
                 <p class="ovrec" id="ovRec">🏆 New best score!</p>
                 <div class="ovrow"><span>Score</span><span id="ovScore">0</span></div>
                 <div class="ovrow"><span>Coins collected</span><span id="ovCoins">0</span></div>
+                <p class="ovrec" id="ovBox" style="display:none"></p>
                 <div class="ovrow"><span>Best</span><span id="ovBest">0</span></div><button
                     id="ovRestart">Restart</button><button id="ovLobby" class="alt">Back to lobby</button>
             </div>
         </div>
+        <div id="pop" class="pop hidden" role="dialog" aria-modal="true"><div class="popcard"><button id="popX" class="popx" aria-label="Close">✕</button><div id="popBody"></div></div></div>
         <div id="rotHint"><svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><rect x="19" y="6" width="26" height="52" rx="5"/><circle cx="32" cy="52" r="1.5" fill="#fff"/></svg><div>Rotate your phone to landscape</div></div>
         <div id="fade">Loading…</div>
         <div class="overlay" id="scrLoad">
@@ -971,13 +1037,13 @@
             ];
             // PAINT PRICE: third number is the price. Index 8 (Grey) was added.
             var COLS = [['Red', 0xe4572e, 0], ['Blue', 0x1e88e5, 50], ['Teal', 0x2a9d8f, 50], ['Yellow', 0xf2c14e, 75], ['Purple', 0x8d5fd3, 75], ['Black', 0x23272b, 100], ['White', 0xf1f4f5, 100], ['Gold', 0xffc400, 200], ['Grey', 0x6b7278, 50]];
-            var save = { coins: 0, maps: ['highway'], cars: ['mustang'], cols: [0], map: 'highway', car: 'mustang', col: 0, vol: 0.8, music: true, pcol: {}, pown: {}, diff: 'easy', pov: 'normal', ctl: (('ontouchstart' in window) || navigator.maxTouchPoints > 0) ? 'buttons' : 'keys', mus: 0.8, gflip: false };
+            var save = { coins: 0, maps: ['highway'], cars: ['mustang'], cols: [0], map: 'highway', car: 'mustang', col: 0, vol: 0.8, music: true, pcol: {}, pown: {}, diff: 'easy', pov: 'normal', ctl: (('ontouchstart' in window) || navigator.maxTouchPoints > 0) ? 'buttons' : 'keys', mus: 0.8, gflip: false, up: {}, mats: { speed: 0, fuel: 0, grip: 0 }, dm: null, boxes: 0 };
             try { var sv = JSON.parse(localStorage.getItem('rr3d-save2')); if (sv) for (var k2 in sv) save[k2] = sv[k2] } catch (e) { }
             muted = !save.music;
             var DIFFS = [
-                { id: 'easy', name: 'Easy', desc: 'Traffic stays in its lane', c: '#4caf50' },
-                { id: 'medium', name: 'Medium', desc: 'Traffic changes lanes', c: '#f2c14e' },
-                { id: 'hard', name: 'Hard', desc: 'Lane changes + barrier hit = crash', c: '#e63946' }
+                { id: 'easy', name: 'Easy', desc: 'Traffic stays in its lane · 2 coins per pickup', c: '#4caf50', cv: 2 },
+                { id: 'medium', name: 'Medium', desc: 'Traffic changes lanes · 5 coins per pickup', c: '#f2c14e', cv: 5 },
+                { id: 'hard', name: 'Hard', desc: 'Lane changes + barrier hit = crash · 10 coins per pickup', c: '#e63946', cv: 10 }
             ];
             function diff() { return save.diff || 'easy' }
             function renderDD() {
@@ -1063,8 +1129,8 @@
             function pvMsg(t) { var m = $('pvMsg'); m.textContent = t; m.classList.add('show'); clearTimeout(pvTm); pvTm = setTimeout(function () { m.classList.remove('show') }, 2200) }
             function pvBtn() {
                 var own = (pv.kind === 'car' ? save.cars : save.maps).indexOf(pv.item.id) >= 0, sel = (pv.kind === 'car' ? save.car : save.map) === pv.item.id, b = $('pvBuy');
-                b.textContent = own ? 'Select' : 'Buy 🪙 ' + pv.item.cost; b.disabled = false;
-                $('pvInfo').innerHTML = (pv.kind === 'car' ? '<span class="stats"><u>⚡ Speed ' + Math.round(pv.item.top * 10) + '</u><u>🛞 Grip ' + Math.round(pv.item.hand * 10) + '</u><u>⛽ Fuel ' + Math.round(10 / pv.item.fuel) + '</u></span><br>' : '') + 'You have 🪙 ' + save.coins;
+                b.textContent = own ? 'Select' : 'Buy 🪙 ' + pv.item.cost; b.disabled = false; $('pvUp').classList.toggle('hidden', !(pv.kind === 'car' && own));
+                $('pvInfo').innerHTML = (pv.kind === 'car' ? '<span class="stats"><u>⚡ Speed ' + Math.round(eff(pv.item).top * 10) + '</u><u>🛞 Grip ' + Math.round(eff(pv.item).hand * 10) + '</u><u>⛽ Fuel ' + Math.round(10 / eff(pv.item).fuel) + '</u></span><br>' : '') + 'You have 🪙 ' + save.coins;
             }
             function pvCarBuild() {
                 var ry = pvCar ? pvCar.rotation.y : 0; if (pvCar) ps.remove(pvCar);
@@ -1135,7 +1201,7 @@
                 CARS.forEach(function (c) {
                     var own = save.cars.indexOf(c.id) >= 0, b = document.createElement('button');
                     b.className = 'card' + (save.car === c.id ? ' sel' : ''); b.style.setProperty('--c', hex(COLS[paintOf(c.id)][1]));
-                    b.innerHTML = '<img class="th" alt="" src="' + carThumb(c) + '"><b>' + c.name + '</b><span class="cs"><span class="stats"><u>⚡ ' + Math.round(c.top * 10) + '</u><u>🛞 ' + Math.round(c.hand * 10) + '</u><u>⛽ ' + Math.round(10 / c.fuel) + '</u></span><em>' + (save.car === c.id ? 'Selected' : own ? 'Owned' : '🪙 ' + c.cost) + '</em></span>';
+                    b.innerHTML = '<img class="th" alt="" src="' + carThumb(c) + '"><b>' + c.name + '</b><span class="cs"><span class="stats"><u>⚡ ' + Math.round(eff(c).top * 10) + '</u><u>🛞 ' + Math.round(eff(c).hand * 10) + '</u><u>⛽ ' + Math.round(10 / eff(c).fuel) + '</u></span><em>' + (save.car === c.id ? 'Selected' : own ? 'Owned' : '🪙 ' + c.cost) + '</em></span>';
                     b.onclick = function () { openPreview('car', c, 'scrCars') };
                     L.appendChild(b);
                 });
@@ -1143,7 +1209,7 @@
             function refreshUI() {
                 $('wtxt').textContent = save.coins; document.querySelectorAll('.wal').forEach(function (e) { e.textContent = '🪙 ' + save.coins + ' coins' });
                 renderMaps(); renderCars(); renderDD();
-                $('vol').value = save.mus * 100; renderSet();
+                $('vol').value = save.mus * 100; renderSet(); updateBadge();
                 $('cfMapN').textContent = byId(MAPS, save.map).name; $('cfCarN').textContent = cs.name + ' · ' + COLS[paintOf(cs.id)][0];
             }
             function toggleMusic() { muted = !muted; save.music = !muted; persist(); if (musicBus) musicBus.gain.value = muted ? 0 : save.mus; refreshUI() }
@@ -1293,6 +1359,118 @@
                     if (p >= 100) { clearInterval(iv); setTimeout(function () { show('scrDev') }, 250) }
                 }, 90);
             }
+
+            // ===== DAILY MISSIONS · MYSTERY BOX · CAR UPGRADES =====
+            var MIS = [];
+            (function () {
+                function add(k, scope, kind, ic, fmt, list) { list.forEach(function (t) { MIS.push({ id: kind + t, k: k, scope: scope, ic: ic, t: t, kind: kind, txt: fmt.replace('#', t.toLocaleString('en-US')) }) }) }
+                add('coins', 'day', 'coins', '🪙', 'Collect # coins', [100, 250, 500]);
+                add('fuel', 'day', 'fuel', '⛽', 'Collect # fuel cans', [3, 6, 10]);
+                add('dist', 'day', 'dist', '🛣️', 'Travel # meters', [2000, 5000, 10000]);
+                add('ov', 'day', 'ov', '🚗', 'Overtake # cars', [10, 25, 50]);
+                add('boost', 'day', 'boost', '🚀', 'Use boost for # seconds', [15, 40]);
+                add('runs', 'day', 'runs', '🏁', 'Finish # races', [3, 6]);
+                add('score', 'run', 'score', '⭐', 'Score # points in one race', [1500, 3000, 6000]);
+                add('spd', 'run', 'spd', '💨', 'Reach # km/h', [120, 160]);
+                add('coins', 'run', 'coins1', '💰', 'Collect # coins in one race', [50, 100, 160]);
+                add('ov', 'run', 'ov1', '🏎️', 'Overtake # cars in one race', [10, 20]);
+                add('dist', 'run', 'dist1', '📏', 'Drive # meters in one race', [1500, 3000, 5000]);
+            })();
+            var TOOLS = { speed: { n: 'Speed Upgrade Tool', ic: '⚡' }, fuel: { n: 'Fuel Upgrade Tool', ic: '⛽' }, grip: { n: 'Grip Upgrade Tool', ic: '🛞' } };
+            function newRun() { return { coins: 0, fuel: 0, dist: 0, ov: 0, boost: 0, runs: 0, score: 0, spd: 0 } }
+            var run = newRun(), runLive = false, runBoxes = 0, chkT = 0, ef = { top: 1, hand: 1, fuel: 1 };
+            function eff(c) { var u = (save.up && save.up[c.id]) || {}; return { top: c.top * (1 + 0.1 * (u.speed || 0)), hand: c.hand * (1 + 0.1 * (u.grip || 0)), fuel: c.fuel * (1 - 0.1 * (u.fuel || 0)) } }
+            function misById(id) { return MIS.filter(function (m) { return m.id === id })[0] }
+            function today() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() }
+            function seeded(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) } var a = h >>> 0; return function () { a = (a + 0x6D2B79F5) | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
+            function pickDaily(d) {
+                var r = seeded('rr3d' + d), p = MIS.slice(), out = [], kinds = {}, i, j, t;
+                for (i = p.length - 1; i > 0; i--) { j = Math.floor(r() * (i + 1)); t = p[i]; p[i] = p[j]; p[j] = t }
+                p.forEach(function (m) { if (out.length < 3 && !kinds[m.k + m.scope]) { kinds[m.k + m.scope] = 1; out.push(m.id) } });
+                return out;
+            }
+            function ensureDaily() {
+                var d = today(); if (!save.dm || save.dm.date !== d || !save.dm.ids.every(misById)) { save.dm = { date: d, ids: pickDaily(d), s: {}, m: {}, done: {} }; persist() }
+                return save.dm;
+            }
+            function misVal(m) { var dm = save.dm; return m.scope === 'day' ? (dm.s[m.k] || 0) + (runLive ? run[m.k] || 0 : 0) : Math.max(dm.m[m.k] || 0, runLive ? run[m.k] || 0 : 0) }
+            function liveCheck() {
+                var dm = ensureDaily(); run.runs = run.dist > 100 ? 1 : 0; run.score = Math.max(run.score, Math.floor(score));
+                dm.ids.forEach(function (id) {
+                    var m = misById(id); if (dm.done[id] || misVal(m) < m.t) return;
+                    dm.done[id] = 1; save.boxes = (save.boxes || 0) + 1; runBoxes++; persist(); updateBadge(); misToast('🎁 Mission complete: ' + m.txt);
+                });
+            }
+            function commitRun() {
+                if (!runLive) return; liveCheck(); var dm = ensureDaily();
+                for (var k in run) { dm.s[k] = (dm.s[k] || 0) + run[k]; dm.m[k] = Math.max(dm.m[k] || 0, run[k]) }
+                runLive = false; run = newRun(); persist();
+            }
+            function misToast(t) { var e = $('mToast'); e.textContent = t; e.classList.add('show'); clearTimeout(misToast.t); misToast.t = setTimeout(function () { e.classList.remove('show') }, 3000) }
+            function updateBadge() { var b = $('misBadge'), dm = save.dm, n = 0; if (!b) return; if (dm && dm.date === today()) dm.ids.forEach(function (id) { if (dm.done[id] && !(dm.claimed || {})[id]) n++ }); b.textContent = n; b.classList.toggle('hidden', !n) }
+            // ---- pop-up ----
+            var pop = $('pop'), popBody = $('popBody'), popBusy = false;
+            function popOpen() { return !pop.classList.contains('hidden') }
+            function closePop() { if (popBusy) return; pop.classList.add('hidden'); popBody.innerHTML = ''; refreshUI(); if (cur === 'scrPrev' && pv) pvBtn() }
+            $('popX').onclick = closePop; pop.onclick = function (e) { if (e.target === pop) closePop() };
+            function fmt(n) { return n.toLocaleString('en-US') }
+            function renderMissions() {
+                var dm = ensureDaily(), now = new Date(), mins = Math.floor((new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1) - now) / 60000);
+                var h = '<h2>Daily Missions</h2><p class="popsub">3 new missions every day · ' + Math.floor(mins / 60) + 'h ' + (mins % 60) + 'm left · tap the 🎁 chest on a finished mission to claim its box</p>';
+                dm.ids.forEach(function (id) {
+                    var m = misById(id), v = Math.min(m.t, Math.floor(misVal(m))), d = dm.done[id], cl = (dm.claimed || {})[id];
+                    h += '<div class="mrow' + (d ? ' done' : '') + '"><span class="mic">' + m.ic + '</span><div class="mtx"><b>' + m.txt + '</b><div class="mbar"><i style="width:' + Math.round(v / m.t * 100) + '%"></i></div><span class="mnum">' + fmt(v) + ' / ' + fmt(m.t) + '</span></div>' + (d ? (cl ? '<span class="mst">✓ Claimed</span>' : '<button class="chestb" data-id="' + id + '" aria-label="Claim mystery box">🎁</button>') : '<span class="mst lockd">🎁</span>') + '</div>';
+                });
+                popBody.innerHTML = h;
+                popBody.querySelectorAll('.chestb').forEach(function (b) {
+                    b.onclick = function () {
+                        var id = b.getAttribute('data-id'), d = ensureDaily(); if ((d.claimed || {})[id]) return;
+                        (d.claimed = d.claimed || {})[id] = 1; if (!(save.boxes > 0)) save.boxes = 1; persist(); updateBadge(); openBox();
+                    };
+                });
+            }
+            function openMissions() { renderMissions(); pop.classList.remove('hidden') }
+            // ---- mystery box ----
+            function openBox() {
+                if (!(save.boxes > 0) || popBusy) return; save.boxes--;
+                var r = Math.random(), k = ['speed', 'fuel', 'grip'][Math.floor(Math.random() * 3)], q = 1 + Math.floor(Math.random() * 3), amt = 100 + 50 * Math.floor(Math.random() * 9), coin = r < 0.4;
+                if (coin) save.coins += amt; else save.mats[k] = (save.mats[k] || 0) + q;
+                persist(); updateBadge(); popBusy = true;
+                popBody.innerHTML = '<div class="bstage" id="bst"><div class="beam"></div><div class="chest"><div class="ch-base"><i class="lock"></i></div><div class="ch-in"></div><div class="ch-lid"><div class="lf"></div><div class="lb"></div></div></div><div class="prize"><span>' + (coin ? '🪙' : TOOLS[k].ic) + '</span><b>' + (coin ? '+' + amt + ' coins' : TOOLS[k].n + ' ×' + q) + '</b></div></div><div class="boxbtns" id="bbt"></div>';
+                var st = $('bst'); setTimeout(function () { st.classList.add('shake') }, 100);
+                setTimeout(function () { st.classList.remove('shake'); st.classList.add('open') }, 1100);
+                setTimeout(function () { st.classList.add('reveal') }, 1550);
+                setTimeout(function () {
+                    popBusy = false; var n = save.boxes || 0;
+                    $('bbt').innerHTML = (n ? '<button id="bNext">Open next (' + n + ' left)</button>' : '') + '<button id="bBack" class="alt" style="background:#2a3338">Back to missions</button>';
+                    $('bBack').onclick = renderMissions; if (n) $('bNext').onclick = openBox;
+                }, 2400);
+            }
+            // ---- car upgrades ----
+            var UPK = [['speed', '⚡', 'Speed', '+10% top speed per level'], ['fuel', '⛽', 'Fuel', '10% less fuel used per level'], ['grip', '🛞', 'Grip', '+10% steering response per level']], UPMAT = [2, 2, 3];
+            function upLv(id, k) { return ((save.up && save.up[id]) || {})[k] || 0 }
+            function upCoin(c, l) { return Math.round((300 + c.cost * 0.12) * [1, 1.8, 3][l] / 50) * 50 }
+            function renderUpgrade(id, hot) {
+                var c = byId(CARS, id), M = save.mats, h = '<h2>Upgrade Car</h2><p class="popsub">' + c.name + ' · pricier cars cost more to upgrade</p>';
+                h += '<div class="mats"><u>🪙 ' + fmt(save.coins) + '</u><u>⚡ ' + M.speed + '</u><u>⛽ ' + M.fuel + '</u><u>🛞 ' + M.grip + '</u></div>';
+                UPK.forEach(function (u) {
+                    var l = upLv(id, u[0]), pips = '', cost = '', ok = true;
+                    for (var i = 0; i < 3; i++) pips += '<i' + (i < l ? ' class="on"' : '') + '></i>';
+                    if (l < 3) { var cc = upCoin(c, l), mm = UPMAT[l], c1 = save.coins >= cc, m1 = M[u[0]] >= mm; ok = c1 && m1; cost = '<span class="' + (c1 ? '' : 'lack') + '">🪙 ' + fmt(cc) + '</span> + <span class="' + (m1 ? '' : 'lack') + '">' + u[1] + ' ×' + mm + ' tools</span>' } else cost = 'Max level';
+                    h += '<div class="mrow' + (hot === u[0] ? ' pulse' : '') + '"><span class="mic">' + u[1] + '</span><div class="mtx"><b>' + u[2] + ' <small>Lv ' + l + '/3</small></b><div class="pips">' + pips + '</div><span class="mnum">' + u[3] + '</span><span class="mnum">' + cost + '</span></div><button class="ub" data-k="' + u[0] + '"' + (l >= 3 || !ok ? ' disabled' : '') + '>' + (l >= 3 ? 'Maxed' : 'Upgrade') + '</button></div>';
+                });
+                h += '<p class="popsub">Upgrade tools come from mystery boxes. Finish daily missions to earn them.</p>';
+                popBody.innerHTML = h;
+                popBody.querySelectorAll('.ub').forEach(function (b) {
+                    b.onclick = function () {
+                        var k = b.getAttribute('data-k'), l = upLv(id, k); if (l >= 3) return;
+                        var cc = upCoin(c, l), mm = UPMAT[l]; if (save.coins < cc || save.mats[k] < mm) return;
+                        save.coins -= cc; save.mats[k] -= mm; (save.up[id] = save.up[id] || {})[k] = l + 1; persist(); renderUpgrade(id, k);
+                    };
+                });
+            }
+            function openUpgrade(id) { renderUpgrade(id); pop.classList.remove('hidden') }
+            $('bMis').onclick = openMissions; $('pvUp').onclick = function () { openUpgrade(pv.item.id) };
             applyMap(byId(MAPS, save.map)); buildPlayer(); refreshUI(); boot();
             var coinG = new THREE.CylinderGeometry(0.5, 0.5, 0.12, 18); coinG.rotateX(Math.PI / 2);
             var coinM = new THREE.MeshLambertMaterial({ color: 0xf2c14e, emissive: 0x6b4a00 });
@@ -1302,7 +1480,7 @@
             function laneX(i) { return -4.5 + i * 3 }
 
             function clearItems() { items.forEach(function (it) { release(it) }); items = [] }
-            function reset() { clearItems(); px = 1.5; vx = 0; speed = 18; baseSpd = 18; score = 0; fuel = 100; power = 100; locked = false; spawnT = 0.5; coins = 0; wasBoost = false; prevPow = 100; marks.forEach(function (m) { m.visible = false }); recBroken = false; player.position.z = 0; player.rotation.set(0, 0, 0); crashed = false; hc = {} }
+            function reset() { clearItems(); px = 1.5; vx = 0; speed = 18; baseSpd = 18; score = 0; fuel = 100; power = 100; locked = false; spawnT = 0.5; coins = 0; wasBoost = false; prevPow = 100; marks.forEach(function (m) { m.visible = false }); recBroken = false; player.position.z = 0; player.rotation.set(0, 0, 0); crashed = false; hc = {}; ef = eff(cs); run = newRun(); runLive = true; runBoxes = 0; chkT = 0 }
             function spawn() {
                 var lane = Math.floor(Math.random() * 4), r = Math.random(), it;
                 if (r < 0.68) {
@@ -1377,11 +1555,11 @@
                 if (crashed) { crashUpdate(dt); return }
                 trafficAI(dt);
                 var dir = Math.max(-1, Math.min(1, (keys.left ? -1 : 0) + (keys.right ? 1 : 0) + (save.ctl === 'gyro' ? gyroDir : 0)));
-                vx += (dir * 9 * cs.hand - vx) * Math.min(1, 10 * dt);
+                vx += (dir * 9 * ef.hand - vx) * Math.min(1, 10 * dt);
                 var lim = diff() === 'hard' ? 6.6 : 4.9;
                 px = Math.max(-lim, Math.min(lim, px + vx * dt));
                 if (lim > 5 && Math.abs(px) >= 6.3) return gameOver('Hit the barrier!', true);
-                baseSpd = Math.min(46 * cs.top, 18 + score / 80);
+                baseSpd = Math.min(46 * ef.top, 18 + score / 80);
                 if (power <= 0) locked = true; else if (power >= 25) locked = false;
                 braking = !!keys.brake; boosting = !!keys.boost && !locked && !braking;
                 var target = braking ? Math.max(10, baseSpd * 0.4) : (boosting ? baseSpd * 1.55 : baseSpd);
@@ -1393,19 +1571,20 @@
                 if (boosting && !wasBoost) { sfx.whoosh(); speed = Math.min(speed + 14, baseSpd * 1.55) } wasBoost = boosting;
                 if (prevPow < 100 && power >= 100) sfx.charged(); prevPow = power;
                 audioTick(skid);
-                score += speed * dt; fuel -= dt * cs.fuel * ((braking ? 0.5 : 0.9) + baseSpd / 40 + (boosting ? 1.2 : 0));
+                run.dist += speed * dt; if (boosting) run.boost += dt; if (speed * 3.6 > run.spd) run.spd = speed * 3.6; if ((chkT -= dt) <= 0) { chkT = 0.4; liveCheck() }
+                score += speed * dt; fuel -= dt * ef.fuel * ((braking ? 0.5 : 0.9) + baseSpd / 40 + (boosting ? 1.2 : 0));
                 spawnT -= dt;
                 if (spawnT <= 0) { spawn(); spawnT = Math.max(0.42, 1.25 - speed / 46 * 0.75) * (0.7 + Math.random() * 0.6) }
                 spin += dt * 4;
                 for (var i = items.length - 1; i >= 0; i--) {
                     var it = items[i];
                     it.m.position.z += (speed - it.v) * dt;
-                    if (it.type !== 'car') it.m.rotation.y = spin;
+                    if (it.type !== 'car') it.m.rotation.y = spin; else if (!it.ov && it.m.position.z > (it.l + 4) / 2 + 0.8) { it.ov = 1; run.ov++ }
                     if (it.m.position.z > 14 || it.m.position.z < -220) { release(it); items.splice(i, 1); continue }
                     if (Math.abs(it.m.position.x - px) < (it.w + 1.8) / 2 - 0.15 && Math.abs(it.m.position.z) < (it.l + 4) / 2 - 0.25) {
                         if (it.type === 'car') return gameOver();
                         // COIN EARNINGS: each coin gives "coins += 5". Raise it to earn faster.
-                        if (it.type === 'coin') { score += 50; coins += 5; power = Math.min(100, power + 12); sfx.coin() } else { fuel = Math.min(100, fuel + 30); sfx.fuel() }
+                        if (it.type === 'coin') { score += 50; coins += byId(DIFFS, diff()).cv; run.coins = coins; power = Math.min(100, power + 12); sfx.coin() } else { run.fuel++; fuel = Math.min(100, fuel + 30); sfx.fuel() }
                         release(it); items.splice(i, 1);
                     }
                 }
@@ -1475,7 +1654,7 @@
                 $('ovTitle').textContent = reason || 'Crash!'; $('ovScore').textContent = sc; $('ovBest').textContent = best; $('ovCoins').textContent = '🪙 ' + coins; $('ovRec').style.display = recBroken ? 'block' : 'none';
 
 
-                save.coins += coins; persist(); refreshUI();
+                save.coins += coins; persist(); commitRun(); var ob = $('ovBox'); ob.style.display = runBoxes ? 'block' : 'none'; ob.textContent = '🎁 ' + runBoxes + ' mission box' + (runBoxes > 1 ? 'es' : '') + ' earned! Open in Daily Missions.'; refreshUI();
             }
             function start() { initAudio(); gyroBase = null; paused = false; keys.left = keys.right = keys.brake = keys.boost = false; reset(); show(null); running = true; bgm('play') }
             function pauseGame() {
@@ -1487,7 +1666,7 @@
             function saveRun() {
                 var sc = Math.floor(score);
                 if (sc > best) { best = sc; try { localStorage.setItem('roadrush3d-best', String(best)) } catch (e) { } }
-                bestEl.textContent = 'Best ' + best; save.coins += coins; persist();
+                bestEl.textContent = 'Best ' + best; save.coins += coins; persist(); commitRun();
             }
             function toLobby() { paused = false; running = false; crashed = false; clearItems(); px = 0; vx = 0; speed = 18; baseSpd = 18; boosting = false; braking = false; player.position.z = 0; player.rotation.set(0, 0, 0); marks.forEach(function (m) { m.visible = false }); bgm(null); if (A && A.state === 'suspended') A.resume(); show('menu'); refreshUI() }
             document.getElementById('start').onclick = openConfirm; var fading = false;
@@ -1498,6 +1677,7 @@
             }
             $('go').onclick = startFade;
             window.addEventListener('keydown', function (e) {
+                if (popOpen()) { if (e.key === 'Escape') closePop(); return }
                 if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { keys.left = true; e.preventDefault() }
                 if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { keys.right = true; e.preventDefault() }
                 if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { keys.brake = true; e.preventDefault() }
@@ -1532,7 +1712,7 @@
                 clearTimeout(cyclePov.t); cyclePov.t = setTimeout(function () { l.classList.remove('show') }, 1400);
                 renderSet();
             }
-            $('camBtn').onclick = cyclePov; $('pResume').onclick = resumeGame; $('pRestart').onclick = start;
+            $('camBtn').onclick = cyclePov; $('pResume').onclick = resumeGame; $('pRestart').onclick = function () { saveRun(); start() };
             $('pQuit').onclick = function () { saveRun(); toLobby() };
             $('ovRestart').onclick = start; $('ovLobby').onclick = toLobby;
             // ---- device picker: PC keeps the screen as is, Phone goes fullscreen + landscape ----
