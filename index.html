@@ -7518,6 +7518,43 @@
         body.playing .wrap canvas.mmap {
             display: block
         }
+
+        /* lite mode (phones): drop the costly live-blur and full-screen overlays that sit on top of the 3D canvas */
+        html.lite #scrPause,
+        html.lite #scrOver,
+        html.lite .pop {
+            -webkit-backdrop-filter: none !important;
+            backdrop-filter: none !important
+        }
+
+        html.lite #scrPause {
+            background: rgba(10, 14, 16, .86)
+        }
+
+        html.lite #scrOver {
+            background: radial-gradient(ellipse at center, rgba(90, 20, 20, .6), rgba(10, 6, 6, .92) 100%)
+        }
+
+        html.lite .pop {
+            background: rgba(6, 9, 10, .9)
+        }
+
+        html.lite .vig {
+            display: none
+        }
+
+        html.lite body.playing .pad button {
+            box-shadow: none !important
+        }
+
+        html.lite body.playing .pad button svg {
+            filter: none !important
+        }
+
+        html.lite body.playing .pad button.on {
+            filter: none !important;
+            background-color: rgba(255, 255, 255, .28)
+        }
     </style>
 </head>
 
@@ -7953,8 +7990,8 @@
                 sh.vertexShader = 'uniform float uBend;\nuniform float uHill;\n' + sh.vertexShader.replace('#include <project_vertex>',
                     'vec4 mvPosition = vec4( transformed, 1.0 );\nmvPosition = modelViewMatrix * mvPosition;\nfloat bz = min( 0.0, ( modelMatrix * vec4( transformed, 1.0 ) ).z );\nmvPosition.x += uBend * bz * bz;\nmvPosition.y += uHill * bz * bz;\ngl_Position = projectionMatrix * mvPosition;');
             };
-            var pr = Math.min(window.devicePixelRatio || 1, (('ontouchstart' in window) || navigator.maxTouchPoints > 0) ? 1.25 : 1.5);
-            var IS_TOUCH = (('ontouchstart' in window) || navigator.maxTouchPoints > 0);
+            var pr = Math.min(window.devicePixelRatio || 1, (('ontouchstart' in window) || navigator.maxTouchPoints > 0) ? 1.0 : 1.5);
+            var IS_TOUCH = (('ontouchstart' in window) || navigator.maxTouchPoints > 0); if (IS_TOUCH) document.documentElement.classList.add('lite');
             var renderer = new THREE.WebGLRenderer({ antialias: !IS_TOUCH, powerPreference: 'high-performance' });
             renderer.setPixelRatio(pr);
             wrap.insertBefore(renderer.domElement, wrap.firstChild);
@@ -8011,7 +8048,7 @@
                 return _vcm[k]
             }
             var _mv = new THREE.Vector3(), _mn = new THREE.Vector3();
-            function mergeStatic(g, keepMats) {
+            function mergeStatic(g, keepMats, opt) {
                 if (!g || g.userData.merged) return g;
                 g.updateMatrixWorld(true);
                 var inv = new THREE.Matrix4().copy(g.matrixWorld).invert(), prot = new Set();
@@ -8022,11 +8059,11 @@
                     for (var p = o; p && p !== g; p = p.parent) if (!p.visible) return;
                     var m = o.material, geo = o.geometry;
                     if (!m || Array.isArray(m) || !geo || !geo.isBufferGeometry || !geo.attributes.position || !geo.attributes.normal) return;
-                    if (m.transparent || m.map || m.bumpMap || m.normalMap || m.envMap || m.alphaMap || m.lightMap || m.vertexColors || m.blending !== THREE.NormalBlending || m.depthWrite === false || m.depthTest === false || o.renderOrder || (keepMats && keepMats.indexOf(m) >= 0)) return;
+                    if ((m.transparent && !(opt && opt.inst && opt.inst.indexOf(m) >= 0)) || m.map || m.bumpMap || m.normalMap || m.envMap || m.alphaMap || m.lightMap || m.vertexColors || (m.blending !== THREE.NormalBlending) || m.depthWrite === false || m.depthTest === false || o.renderOrder || (keepMats && keepMats.indexOf(m) >= 0)) return;
                     list.push(o);
                 });
                 list.forEach(function (o) {
-                    var m = o.material, vc = (m.isMeshLambertMaterial || m.isMeshBasicMaterial) && (!m.emissive || m.emissive.getHex() === 0);
+                    var m = o.material, vc = !(opt && opt.inst && opt.inst.indexOf(m) >= 0) && (m.isMeshLambertMaterial || m.isMeshBasicMaterial) && (!m.emissive || m.emissive.getHex() === 0);
                     var key = vc ? 'vc|' + m.type + '|' + m.fog + '|' + m.side + '|' + (m.userData && m.userData.nb ? 1 : 0) : 'm|' + m.uuid;
                     var b = buckets[key]; if (!b) { b = buckets[key] = { mat: vc ? vcMat(m) : m, vc: vc, pos: [], nor: [], col: [], idx: [], n: 0 }; order.push(b) }
                     var geo = o.geometry, pa = geo.attributes.position, na = geo.attributes.normal, mx = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld), nm = new THREE.Matrix3().getNormalMatrix(mx), flip = mx.determinant() < 0, c = m.color;
@@ -8422,7 +8459,7 @@
                 x.fillStyle = '#f2c14e';[128, 256, 384].forEach(function (px) { x.fillRect(px - 5, 0, 10, 220) });
                 x.fillStyle = '#fff'; x.fillRect(8, 0, 10, 512); x.fillRect(494, 0, 10, 512);
                 for (k = 0; k < 260; k++) { x.fillStyle = 'rgba(58,63,68,.55)'; x.fillRect(Math.random() * 512, Math.random() * 512, 2 + Math.random() * 3, 1 + Math.random() * 3) }
-                var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 60); t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); return t;
+                var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 60); t.anisotropy = Math.min(IS_TOUCH ? 2 : 8, renderer.capabilities.getMaxAnisotropy()); return t;
             }
             function curbTex() {
                 var c = document.createElement('canvas'); c.width = 16; c.height = 64; var x = c.getContext('2d');
@@ -8442,7 +8479,7 @@
                 function wrapDraw(fn, cx, cy, r) { for (var ox = -256; ox <= 256; ox += 256) for (var oy = -256; oy <= 256; oy += 256) if (cx + ox > -r && cx + ox < 256 + r && cy + oy > -r && cy + oy < 256 + r) fn(cx + ox, cy + oy) }
                 for (k = 0; k < 70; k++) { var bx = Math.random() * 256, by = Math.random() * 256, br = 10 + Math.random() * 26, bl = Math.random() < 0.5; wrapDraw(function (X, Y) { var g = x.createRadialGradient(X, Y, 0, X, Y, br); g.addColorStop(0, bl ? 'rgba(255,255,255,.55)' : 'rgba(90,90,90,.35)'); g.addColorStop(1, 'rgba(128,128,128,0)'); x.fillStyle = g; x.fillRect(X - br, Y - br, br * 2, br * 2) }, bx, by, br) }
                 for (k = 0; k < 1800; k++) { x.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,.35)' : 'rgba(60,60,60,.28)'; x.fillRect(Math.random() * 256, Math.random() * 256, 1 + Math.random() * 1.5, 2 + Math.random() * 3) }
-                var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(24, 60); t.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy()); return t;
+                var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(24, 60); t.anisotropy = Math.min(IS_TOUCH ? 1 : 4, renderer.capabilities.getMaxAnisotropy()); return t;
             })();
             var grass = new THREE.Mesh(new THREE.PlaneGeometry(240, 600, 1, 150), new THREE.MeshLambertMaterial({ color: 0x5f9e4a, map: grassT }));
             grass.rotation.x = -Math.PI / 2; grass.position.set(0, -0.03, -250); scene.add(grass);
@@ -8468,13 +8505,13 @@
             }
             var winT = (function () { var c = document.createElement('canvas'); c.width = 64; c.height = 64; var x = c.getContext('2d'); x.fillStyle = '#55606b'; x.fillRect(0, 0, 64, 64); for (var r = 0; r < 8; r++)for (var q = 0; q < 8; q++) { x.fillStyle = Math.random() < 0.45 ? '#ffd98a' : '#26323d'; x.fillRect(q * 8 + 1, r * 8 + 2, 6, 5) } var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t })();
             var cloudMat = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, transparent: true, opacity: 0.92 }); cloudMat.userData.nb = 1;
-            var skyG = new THREE.Group(); scene.add(skyG); var clouds = [], csg = new THREE.SphereGeometry(1, 10, 8);
+            var skyG = new THREE.Group(); scene.add(skyG); var clouds = [], csg = new THREE.SphereGeometry(1, 8, 6);
             var sunM = new THREE.Mesh(new THREE.SphereGeometry(10, 16, 12), new THREE.MeshBasicMaterial({ color: 0xfff1b0, fog: false })); sunM.material.userData.nb = 1; sunM.position.set(-105, 90, -390); skyG.add(sunM);
             (function () { var gc2 = document.createElement('canvas'); gc2.width = gc2.height = 64; var gx = gc2.getContext('2d'), gg = gx.createRadialGradient(32, 32, 0, 32, 32, 32); gg.addColorStop(0, 'rgba(255,240,190,.85)'); gg.addColorStop(0.35, 'rgba(255,230,160,.28)'); gg.addColorStop(1, 'rgba(255,230,160,0)'); gx.fillStyle = gg; gx.fillRect(0, 0, 64, 64); var gm = new THREE.Mesh(new THREE.PlaneGeometry(70, 70), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(gc2), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); gm.material.userData.nb = 1; gm.position.z = 1; sunM.add(gm) })();
-            for (var ci = 0; ci < 10; ci++) {
+            for (var ci = 0; ci < (IS_TOUCH ? 7 : 10); ci++) {
                 var cgp = new THREE.Group();
                 for (var cj = 0; cj < 4; cj++) { var cb = new THREE.Mesh(csg, cloudMat); cb.scale.set(5 + Math.random() * 5, 2.5 + Math.random() * 2, 3 + Math.random() * 2); cb.position.set((cj - 2) * 5 + Math.random() * 3, Math.random() * 2, Math.random() * 3); cgp.add(cb) }
-                cgp.position.set(-200 + Math.random() * 400, 32 + Math.random() * 18, -80 - Math.random() * 300); skyG.add(cgp); clouds.push(cgp);
+                cgp.position.set(-200 + Math.random() * 400, 32 + Math.random() * 18, -80 - Math.random() * 300); mergeStatic(cgp, null, { inst: [cloudMat] }); skyG.add(cgp); clouds.push(cgp);
             }
             var bd = new THREE.Group(); scene.add(bd);
             // bridge map: a shore with a seawall, then two rows of windowed buildings standing on it
@@ -8487,8 +8524,8 @@
                     var b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ map: t, color: tints[Math.floor(Math.random() * tints.length)], fog: false }));
                     b.position.set(x, -0.3 + h / 2, z); bd.add(b);
                 }
-                for (var x = -250; x < 250; x += 15 + Math.random() * 8) { if (Math.abs(x) < 14) continue; tower(x, -232 - Math.random() * 8, 12 + Math.random() * 8, 18 + Math.random() * 28, 14) }
-                for (var x2 = -260; x2 < 260; x2 += 22 + Math.random() * 6) tower(x2, -262 - Math.random() * 12, 16 + Math.random() * 10, 45 + Math.random() * 50, 18);
+                for (var x = -250; x < 250; x += (IS_TOUCH ? 26 : 15) + Math.random() * 8) { if (Math.abs(x) < 14) continue; tower(x, -232 - Math.random() * 8, 12 + Math.random() * 8, 18 + Math.random() * 28, 14) }
+                for (var x2 = -260; x2 < 260; x2 += (IS_TOUCH ? 36 : 22) + Math.random() * 6) tower(x2, -262 - Math.random() * 12, 16 + Math.random() * 10, 45 + Math.random() * 50, 18);
             }
             function makeBackdrop(m) {
                 bd.scale.setScalar(1.5);
@@ -8805,7 +8842,7 @@
             function ownsCol(id, i) { return i === (byId(CARS, id).dc || 0) || (save.pown[id] || []).indexOf(i) >= 0 }
             function hex(n) { return '#' + ('000000' + n.toString(16)).slice(-6) }
             var ceil = new THREE.Mesh(new THREE.PlaneGeometry(14, 600, 1, 150), new THREE.MeshBasicMaterial({ color: 0x15171a })); ceil.rotation.x = Math.PI / 2; ceil.position.set(0, 6.5, -250); ceil.visible = false; scene.add(ceil);
-            var rainN = 450, rainPos = new Float32Array(rainN * 6), rainG = new THREE.BufferGeometry();
+            var rainN = IS_TOUCH ? 200 : 450, rainPos = new Float32Array(rainN * 6), rainG = new THREE.BufferGeometry();
             function rainDrop(i, fresh) { var b = i * 6, x = -22 + Math.random() * 44, y = fresh ? Math.random() * 22 : 14 + Math.random() * 8, z = -50 + Math.random() * 60; rainPos[b] = x; rainPos[b + 1] = y; rainPos[b + 2] = z; rainPos[b + 3] = x; rainPos[b + 4] = y - 0.9; rainPos[b + 5] = z + 0.35 }
             for (var ri = 0; ri < rainN; ri++) rainDrop(ri, true);
             rainG.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
@@ -8815,7 +8852,7 @@
                 for (var i = 0; i < rainN; i++) { var b = i * 6; rainPos[b + 1] -= dy; rainPos[b + 4] -= dy; rainPos[b + 2] += dz; rainPos[b + 5] += dz; if (rainPos[b + 1] < 0 || rainPos[b + 2] > 12) rainDrop(i, false) }
                 rainG.attributes.position.needsUpdate = true;
             }
-            var stkN = 46, stkPos = new Float32Array(stkN * 6), stkG = new THREE.BufferGeometry(), stkM = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, fog: false, depthWrite: false });
+            var stkN = IS_TOUCH ? 26 : 46, stkPos = new Float32Array(stkN * 6), stkG = new THREE.BufferGeometry(), stkM = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, fog: false, depthWrite: false });
             function stkSeed(i, fresh) { var b = i * 6, sd = Math.random() < 0.5 ? -1 : 1, x = sd * (3.4 + Math.random() * 10), y = 0.4 + Math.random() * 5, z = fresh ? -70 + Math.random() * 80 : -70 - Math.random() * 10; stkPos[b] = stkPos[b + 3] = x; stkPos[b + 1] = stkPos[b + 4] = y; stkPos[b + 2] = stkPos[b + 5] = z }
             for (var sti = 0; sti < stkN; sti++) stkSeed(sti, true);
             stkG.setAttribute('position', new THREE.BufferAttribute(stkPos, 3));
@@ -9404,7 +9441,7 @@
                 drawCluster(Math.round(speed * 3.6));
                 ck.edge.material.opacity += ((bo ? 0.55 : 0) - ck.edge.material.opacity) * Math.min(1, 6 * dt);
                 ck.strip.material.color.setHex(bo ? 0xff8a2a : 0x3df2ff);
-                if (!crashed && (rmN++ & 3) === 0) {   // real rear view: the scene seen from behind, drawn small every second frame
+                if (!crashed && (rmN++ & (IS_TOUCH ? 7 : 3)) === 0) {   // real rear view: the scene seen from behind, drawn small every second frame
                     rearCam.position.copy(camera.position); rearCam.lookAt(camera.position.x, camera.position.y - 0.25, camera.position.z + 60);
                     var cv = cockpit.visible; cockpit.visible = false;
                     renderer.setRenderTarget(rmRT); renderer.render(scene, rearCam); renderer.setRenderTarget(null);
